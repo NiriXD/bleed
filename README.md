@@ -37,11 +37,11 @@
 
 1. Download the latest `bleed.exe` build from the [Releases](../../releases) page.
 2. Run `bleed.exe` as **Administrator** so registry and power-plan changes can apply properly.
-3. Click **Get Free 24h Key** inside the activation prompt to unlock full presets and high-impact tweaks.
+3. Click **Get Free 24h Key** inside the activation prompt to unlock full presets and high-impact tweaks. (Only for unlocking more, there is a free plan with no key/ads)
 
 ---
 
-### Activation
+### Activation (optional, but unlocks more stuff)
 
 **bleed** uses an automated, HWID-bound 24-hour key system:
 
@@ -55,3 +55,8 @@
 
 * **Automatic Restore Points:** Creates a Windows System Restore Point before modifying registry values or services.
 * **1-Click Revert:** Restore any individual tweak or reset your entire system configuration back to Windows defaults at any time.
+
+---
+
+### Known Bugs (Not system bugs, app bugs)
+- **Misplaced icons**
