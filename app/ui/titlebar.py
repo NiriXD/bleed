@@ -1,18 +1,16 @@
-"""Frameless custom title bar with logo, licence chip and window controls."""
+"""Frameless custom title bar: minimal logo + app name + version + controls."""
 from __future__ import annotations
 
-from PyQt6.QtCore import QPoint, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QIcon, QMouseEvent
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
-from .. import theme
-from .icons import icon_for_label, logo_pixmap
-from .widgets import IconButton, WindowButton
+from .. import __version__, theme
+from .icons import logo_pixmap
+from .widgets import WindowButton
 
 
 class TitleBar(QWidget):
-    license_clicked = pyqtSignal()
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(56)
@@ -47,23 +45,11 @@ class TitleBar(QWidget):
 
         layout.addStretch(1)
 
-        version = QLabel("v1.0")
+        # Minimal top-right: just the version tag. The licence badge lives in
+        # the system strip next to "Run as admin" (single source of truth).
+        version = QLabel(f"v{__version__}")
         version.setProperty("role", "faint")
         layout.addWidget(version)
-
-        self.license_chip = QPushButton("Free mode")
-        self.license_chip.setProperty("variant", "pill")
-        self.license_chip.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.license_chip.setFixedHeight(28)
-        self.license_chip.setIcon(QIcon(icon_for_label("key", theme.TEXT_DIM, 14)))
-        self.license_chip.setIconSize(QSize(14, 14))
-        self.license_chip.clicked.connect(self.license_clicked.emit)
-        layout.addWidget(self.license_chip)
-
-        sep = QWidget()
-        sep.setFixedSize(1, 22)
-        sep.setStyleSheet("background: rgba(255,255,255,0.10);")
-        layout.addWidget(sep)
 
         self.btn_min = WindowButton("minimize", self)
         self.btn_max = WindowButton("maximize", self)
@@ -78,18 +64,6 @@ class TitleBar(QWidget):
     def set_maximized(self, maximized: bool) -> None:
         self._maximized = maximized
         self.btn_max.set_icon("restore" if maximized else "maximize")
-
-    def set_license(self, text: str, active: bool) -> None:
-        self.license_chip.setText(text)
-        color = theme.SUCCESS if active else theme.TEXT_DIM
-        self.license_chip.setIcon(QIcon(icon_for_label("key", color, 14)))
-        self.license_chip.setStyleSheet(
-            f"QPushButton {{ color: {'#B7E8CC' if active else theme.TEXT_DIM};"
-            f" background: {'rgba(79,168,112,0.10)' if active else 'rgba(255,255,255,0.045)'};"
-            f" border: 1px solid {'rgba(79,168,112,0.26)' if active else theme.BORDER};"
-            " border-radius: 8px; padding: 5px 11px; font-size: 11px; font-weight: 500; }"
-            "QPushButton:hover { background: rgba(255,255,255,0.09); }"
-        )
 
     def _toggle_max(self) -> None:
         win = self.window()

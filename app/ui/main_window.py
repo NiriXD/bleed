@@ -243,7 +243,6 @@ class MainWindow(QWidget):
         self._round_timer.timeout.connect(self._apply_window_shape)
 
     def _wire(self) -> None:
-        self.titlebar.license_clicked.connect(self._open_activation)
         self.sidebar.nav_selected.connect(self._navigate)
         self.statusbar.license_clicked.connect(self._open_activation)
         self.statusbar.elevate_clicked.connect(self._ask_elevation)
@@ -330,7 +329,6 @@ class MainWindow(QWidget):
         else:
             chip = "Free mode"
             hint = "free mode · key unlocks all"
-        self.titlebar.set_license(chip, active)
         self.statusbar.set_license(active, chip)
         self.dashboard.set_license(active, hint)
         self.tweaks.set_license(active)
