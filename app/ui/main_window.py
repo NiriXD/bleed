@@ -128,7 +128,9 @@ class MainWindow(QWidget):
         self._restore_timer: QTimer | None = None
         self._license_ticks = 0
         self._update_job: UpdateCheckJob | None = None
-        self.game_boost = GameBoostManager(self.cfg, self)
+        self.game_boost = GameBoostManager(
+            self.cfg, self, global_timer_active=lambda: bool(self.executor.timer_active)
+        )
         self.game_boost.status_changed.connect(self._on_boost_status)
 
         setup_logging()

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 import time
+from typing import Callable
 
 import psutil
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
@@ -47,9 +48,10 @@ def set_process_high_priority(pid: int) -> bool:
 class GameBoostManager(QObject):
     status_changed = pyqtSignal(str)
 
-    def __init__(self, cfg, parent=None):
+    def __init__(self, cfg, parent=None, global_timer_active: Callable[[], bool] | None = None):
         super().__init__(parent)
         self.cfg = cfg
+        self._global_timer_active = global_timer_active or (lambda: False)
         self._exes: list[str] = []
         self._enabled = False
         self._timer = QTimer(self)
@@ -124,7 +126,8 @@ class GameBoostManager(QObject):
         )
 
     def _release_timer(self) -> None:
-        if self._timer_held:
+        # Never undo a 0.5 ms timer held by the global timer_resolution tweak.
+        if self._timer_held and not self._global_timer_active():
             _set_timer(False)
             self._timer_held = False
 

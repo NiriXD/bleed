@@ -6,23 +6,9 @@ directly to the 0.5 ms tweak, frame pacing reacts to scheduler/latency tweaks).
 """
 from __future__ import annotations
 
-import ctypes
 import time
 
 from PyQt6.QtCore import QThread, pyqtSignal
-
-_ntdll = None
-
-
-def _set_timer_resolution(enable: bool) -> None:
-    """Request a 0.5 ms timer resolution for the *duration of one measurement*."""
-    global _ntdll
-    if _ntdll is None:
-        _ntdll = ctypes.WinDLL("ntdll")
-    actual = ctypes.c_ulong(0)
-    _ntdll.NtSetTimerResolution(
-        5000, ctypes.c_ubyte(1 if enable else 0), ctypes.byref(actual)
-    )
 
 
 def _measure_timer_ms() -> float:
@@ -68,11 +54,12 @@ class BenchmarkJob(QThread):
     def run(self) -> None:
         result = {"ok": False}
         try:
-            _set_timer_resolution(True)
-            time.sleep(0.05)
+            # Measured passively: a 1 ms sleep rounds up to the current system
+            # timer tick, so the number reflects the live resolution (0.5 ms
+            # with the tweak applied, ~15.6 ms default) without Bleed touching
+            # NtSetTimerResolution and undoing a held 0.5 ms tweak.
             timer_ms = _measure_timer_ms()
             frame_ms, jitter_ms = _measure_frame_ms()
-            _set_timer_resolution(False)
             cpu_score = _measure_cpu_score()
             result = {
                 "ok": True,
