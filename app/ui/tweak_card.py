@@ -5,13 +5,12 @@ from PyQt6.QtCore import (
     QEasingCurve,
     QPropertyAnimation,
     QRectF,
-    QSize,
     Qt,
     QTimer,
     pyqtProperty,
     pyqtSignal,
 )
-from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPen
+from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPen
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -24,7 +23,7 @@ from PyQt6.QtWidgets import (
 from .. import theme
 from ..tweaks_database import CATEGORY_BY_ID
 from .icons import icon_for_label
-from .widgets import BusySpinner, MiniTag, ToggleSwitch
+from .widgets import BusySpinner, ToggleSwitch
 
 
 def _rgba(hex_color: str, alpha: float) -> str:
@@ -91,7 +90,7 @@ class TweakCard(QWidget):
         self._shimmer_timer.timeout.connect(self._tick_shimmer)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(18, 16, 18, 14)
+        root.setContentsMargins(20, 18, 20, 16)
         root.setSpacing(0)
 
         # ---- top row ------------------------------------------------------
@@ -110,7 +109,7 @@ class TweakCard(QWidget):
         name_col = QVBoxLayout()
         name_col.setSpacing(3)
         name_col.setContentsMargins(0, 0, 0, 0)
-        name = QLabel(theme.no_mnemonic(tweak["name"]))
+        name = QLabel(tweak["name"])
         name.setStyleSheet(
             f"color: {theme.TEXT}; font-size: 13px; font-weight: 600;"
             " letter-spacing: -0.1px; line-height: 1.35;"
@@ -125,7 +124,7 @@ class TweakCard(QWidget):
 
         meta = QHBoxLayout()
         meta.setSpacing(7)
-        cat = QLabel(theme.no_mnemonic(self._category.get("name", "Tweak")))
+        cat = QLabel(self._category.get("name", "Tweak"))
         cat.setStyleSheet(f"color: {self._color}; font-size: 10px; font-weight: 600;")
         meta.addWidget(cat)
         if tweak.get("reboot"):
@@ -173,49 +172,26 @@ class TweakCard(QWidget):
         top.addLayout(right_col)
 
         root.addLayout(top)
-        root.addSpacing(9)
+        root.addSpacing(10)
 
-        summary = QLabel(tweak["summary"])
-        summary.setStyleSheet(
-            f"color: {theme.TEXT_DIM}; font-size: 11px; line-height: 1.4;"
+        # Plain-English "what you'll feel in-game" summary on the card face.
+        # The technical registry/hex details live in the Details dialog.
+        desc = QLabel(tweak["benefit"])
+        desc.setStyleSheet(
+            f"color: {theme.TEXT_DIM}; font-size: 11px; line-height: 1.45;"
         )
-        summary.setWordWrap(True)
-        summary.setMaximumHeight(49)
-        summary.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        root.addWidget(summary)
+        desc.setWordWrap(True)
+        desc.setMaximumHeight(52)
+        desc.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        root.addWidget(desc)
 
-        root.addSpacing(8)
-
-        benefit_row = QHBoxLayout()
-        benefit_row.setSpacing(7)
-        benefit_row.setContentsMargins(0, 0, 0, 0)
-        bolt = QLabel()
-        bolt.setPixmap(icon_for_label("bolt", self._color, 12))
-        bolt.setFixedSize(13, 14)
-        bolt.setStyleSheet("background: transparent;")
-        benefit_row.addWidget(bolt, 0, Qt.AlignmentFlag.AlignTop)
-        benefit = QLabel(tweak["benefit"])
-        benefit.setStyleSheet(f"color: {_rgba(self._color, 0.92)}; font-size: 10px;")
-        benefit.setWordWrap(True)
-        benefit.setMaximumHeight(35)
-        benefit_row.addWidget(benefit, 1)
-        root.addLayout(benefit_row)
+        root.addSpacing(10)
         root.addStretch(1)
 
+        # Minimal footer: just Details + Restore default. No tag pills.
         footer = QHBoxLayout()
         footer.setSpacing(6)
         footer.setContentsMargins(0, 0, 0, 0)
-        tags = tweak.get("tags", [])[:2]
-        self._tag_widgets = []
-        for tag in tags:
-            chip = MiniTag(tag)
-            footer.addWidget(chip)
-            self._tag_widgets.append(chip)
-        extra = len(tweak.get("tags", [])) - len(tags)
-        if extra > 0:
-            more = MiniTag(f"+{extra}", theme.TEXT_FAINT)
-            footer.addWidget(more)
-            self._tag_widgets.append(more)
         footer.addStretch(1)
 
         self.details_btn = QPushButton("Details")

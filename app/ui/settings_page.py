@@ -49,7 +49,7 @@ class SettingsPage(ScrollPage):
     import_profile_requested = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(parent, margins=(26, 22, 26, 30))
+        super().__init__(parent, margins=(30, 26, 30, 36))
         self._active = False
         self._hwid = ""
 
@@ -272,7 +272,7 @@ class SettingsPage(ScrollPage):
         up.setContentsMargins(18, 8, 18, 12)
         up.setSpacing(2)
         self.update_blocker_toggle = ToggleRow(
-            theme.no_mnemonic("Pause Windows updates & driver auto-install"),
+            "Pause Windows updates & driver auto-install",
             "Stops forced Windows and driver updates so nothing installs in the middle of a session. Reverts when switched off.",
             checked=False,
         )

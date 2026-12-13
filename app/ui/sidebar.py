@@ -192,8 +192,10 @@ class Sidebar(QWidget):
         self.collapse_btn = IconButton("chevron-left", 30, 14, theme.TEXT_FAINT, self, "Collapse sidebar")
         self.collapse_btn.clicked.connect(self.toggle)
         header.addWidget(self.header_label)
-        header.addStretch(1)
+        header.addStretch(1)          # pushes the button right when expanded
         header.addWidget(self.collapse_btn)
+        header.addStretch(0)          # balanced stretch: centers the button when collapsed
+        self._header = header
         root.addLayout(header)
 
         self.nav_dashboard = NavButton("dashboard", "Dashboard", "dashboard", parent=self)
@@ -262,6 +264,9 @@ class Sidebar(QWidget):
             collapsed = self._pending_state
             self._pending_state = None
             self.header_label.setVisible(not collapsed)
+            # Centre the expand button in the narrow rail when collapsed.
+            self._header.setStretch(3, 1 if collapsed else 0)
+            self._header.setContentsMargins(0, 0, 0, 0 if collapsed else 4)
             self.section_cat.set_collapsed(collapsed)
             self.section_system.set_collapsed(collapsed)
 
@@ -279,6 +284,8 @@ class Sidebar(QWidget):
             btn.set_collapsed(collapsed)
         if collapsed:
             self.header_label.hide()
+            self._header.setStretch(3, 1)
+            self._header.setContentsMargins(0, 0, 0, 0)
         self._anim.stop()
         self._anim.setStartValue(self.width())
         self._anim.setEndValue(self.COLLAPSED if collapsed else self.EXPANDED)

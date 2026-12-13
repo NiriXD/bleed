@@ -604,7 +604,8 @@ class MainWindow(QWidget):
         preset = PRESETS.get(key)
         if not preset:
             return
-        if not self._is_licensed():
+        # Safe Quick Boost is beginner-safe and free (all low/medium impact).
+        if key != "beginner" and not self._is_licensed():
             self.activation.present(
                 False,
                 "Presets combine high-impact optimisations. Activate a key to run Safe Balanced or Competitive Max FPS.",

@@ -77,13 +77,13 @@ class GlassDialog(QDialog):
         header.addWidget(tile, 0, Qt.AlignmentFlag.AlignTop)
         title_col = QVBoxLayout()
         title_col.setSpacing(3)
-        title_label = QLabel(theme.no_mnemonic(title))
+        title_label = QLabel(title)
         title_label.setStyleSheet(
             f"color: {theme.TEXT}; font-size: 19px; font-weight: 600; letter-spacing: -0.3px;"
         )
         title_col.addWidget(title_label)
         if subtitle:
-            sub = QLabel(theme.no_mnemonic(subtitle))
+            sub = QLabel(subtitle)
             sub.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 12px;")
             sub.setWordWrap(True)
             title_col.addWidget(sub)

@@ -367,7 +367,7 @@ class FieldRow(QWidget):
 class ScrollPage(QWidget):
     """A page whose content scrolls vertically with consistent margins."""
 
-    def __init__(self, parent=None, margins: tuple[int, int, int, int] = (26, 22, 26, 30)):
+    def __init__(self, parent=None, margins: tuple[int, int, int, int] = (30, 26, 30, 36)):
         super().__init__(parent)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -387,7 +387,7 @@ class ScrollPage(QWidget):
         self.body.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         self.layout = QVBoxLayout(self.body)
         self.layout.setContentsMargins(*margins)
-        self.layout.setSpacing(18)
+        self.layout.setSpacing(22)
         self.scroll.setWidget(self.body)
         outer.addWidget(self.scroll)
 
@@ -433,7 +433,7 @@ def section_title(text: str, hint: str = "") -> QWidget:
     row = QHBoxLayout(wrapper)
     row.setContentsMargins(0, 2, 0, 0)
     row.setSpacing(8)
-    label = QLabel(theme.no_mnemonic(text))
+    label = QLabel(text)
     label.setStyleSheet(
         f"color: {theme.TEXT}; font-size: 14px; font-weight: 600; letter-spacing: -0.1px;"
     )

@@ -457,7 +457,7 @@ class ActivationOverlay(QWidget):
         url = str(self.cfg.get("checkpoint_url", "") or "").strip()
         if not url or "your-checkpoint" in url:
             self._show_error(
-                theme.no_mnemonic("Checkpoint URL is not configured. Set 'checkpoint_url' in Settings → Licence & API.")
+                "Checkpoint URL is not configured. Set 'checkpoint_url' in Settings → Licence & API."
             )
             return
         if open_url(url):

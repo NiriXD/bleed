@@ -1039,6 +1039,19 @@ SAFE_IDS = [
     "cortana_off", "widgets_off", "bing_search_off", "gamebar_overlay_off",
 ]
 
+# Beginner-safe set for the "Safe Quick Boost" banner: low/medium impact,
+# low risk, no reboots, all reversible (plus a couple of harmless one-shots).
+BEGINNER_IDS = [
+    "game_mode", "startup_delay", "fast_startup",
+    "visual_fx_performance", "transparency_off", "window_animations_off",
+    "shader_cache_clean",
+    "last_access_off", "disable_8dot3", "ssd_trim", "temp_clean",
+    "mouse_accel_off", "usb_suspend_off", "scroll_inactive_off", "cursor_shadow_off",
+    "suggestions_off", "cortana_off", "widgets_off", "bing_search_off", "gamebar_overlay_off",
+    "delivery_optimization", "qos_reserve_off", "adapter_power_off", "netbios_off",
+    "background_uwp_off", "hibernation_off",
+]
+
 COMPETITIVE_IDS = SAFE_IDS + [
     "ultimate_performance", "core_parking", "power_throttling_off",
     "processor_idle_off", "fast_startup",
@@ -1066,6 +1079,14 @@ PRESETS = {
         "description": "Everything in Safe Balanced plus power-plan, CPU scheduling, GPU and network latency extras. Some tweaks require a reboot.",
         "ids": COMPETITIVE_IDS,
         "accent": "competitive",
+    },
+    "beginner": {
+        "id": "beginner",
+        "name": "Safe Quick Boost",
+        "subtitle": "Beginner-safe · ~26 tweaks",
+        "description": "A curated set of low-risk, reversible tweaks that make Windows feel faster without any technical knowledge.",
+        "ids": BEGINNER_IDS,
+        "accent": "beginner",
     },
 }
 

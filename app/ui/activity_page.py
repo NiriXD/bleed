@@ -57,12 +57,12 @@ class AppliedRow(QFrame):
         dot.setFixedWidth(11)
         row.addWidget(dot)
 
-        name = QLabel(theme.no_mnemonic(tweak.get("name", tid)))
+        name = QLabel(tweak.get("name", tid))
         name.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px; border: none; background: transparent;")
         name.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         row.addWidget(name, 1)
 
-        domain = QLabel(theme.no_mnemonic(cat.get("name", "Tweak")))
+        domain = QLabel(cat.get("name", "Tweak"))
         domain.setStyleSheet(
             f"color: {theme.TEXT_FAINT}; font-size: 10px; border: none; background: transparent;"
         )
@@ -98,13 +98,13 @@ class ActivityPage(ScrollPage):
     open_data_requested = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(parent, margins=(26, 22, 26, 30))
+        super().__init__(parent, margins=(30, 26, 30, 36))
         self._applied: list[tuple[str, dict]] = []
 
         header = QHBoxLayout()
         title_col = QVBoxLayout()
         title_col.setSpacing(2)
-        title = QLabel(theme.no_mnemonic("Activity & safety"))
+        title = QLabel("Activity & safety")
         title.setStyleSheet(
             f"color: {theme.TEXT}; font-size: 24px; font-weight: 600; letter-spacing: -0.3px;"
         )

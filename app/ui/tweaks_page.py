@@ -75,7 +75,7 @@ class TweaksPage(QWidget):
         self._category: str | None = None
         self._priority = "all"
         self._domains: set[str] = set()
-        self._cols = 3
+        self._cols = 2
         self._resize_timer = QTimer(self)
         self._resize_timer.setSingleShot(True)
         self._resize_timer.setInterval(90)
@@ -227,9 +227,9 @@ class TweaksPage(QWidget):
         self.grid_widget = QWidget()
         self.grid_widget.setStyleSheet("background: transparent;")
         self.grid = QGridLayout(self.grid_widget)
-        self.grid.setContentsMargins(0, 2, 4, 26)
-        self.grid.setHorizontalSpacing(13)
-        self.grid.setVerticalSpacing(13)
+        self.grid.setContentsMargins(0, 2, 4, 30)
+        self.grid.setHorizontalSpacing(16)
+        self.grid.setVerticalSpacing(16)
         for col in range(3):
             self.grid.setColumnStretch(col, 1)
         self.scroll.setWidget(self.grid_widget)
@@ -334,7 +334,8 @@ class TweaksPage(QWidget):
         self._category = category if category in CATEGORY_BY_ID else None
         if self._category:
             cat = CATEGORY_BY_ID[self._category]
-            self.scope_chip.setText(f"{cat['name']}  ×")
+            # scope_chip is a QPushButton: escape & so no mnemonic underline.
+            self.scope_chip.setText(theme.no_mnemonic(f"{cat['name']}  ×"))
             self.scope_chip.accent = cat.get("color", theme.ACCENT)
             self.scope_chip.set_checked_silent(True)
             self.scope_chip.show()
@@ -427,10 +428,11 @@ class TweaksPage(QWidget):
             viewport.update()
 
     def _columns_for_width(self) -> int:
+        # Never more than two columns: a three-column row of cards can exceed
+        # the viewport on smaller windows and clip badges/toggles. Two wide
+        # columns always fit inside the visible area.
         width = self.scroll.viewport().width() if self.scroll.viewport() else self.width()
-        if width >= 1000:
-            return 3
-        if width >= 660:
+        if width >= 700:
             return 2
         return 1
 

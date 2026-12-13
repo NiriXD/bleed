@@ -239,7 +239,7 @@ class DashboardPage(ScrollPage):
     search_requested = pyqtSignal(str)
 
     def __init__(self, parent=None):
-        super().__init__(parent, margins=(26, 22, 26, 30))
+        super().__init__(parent, margins=(30, 26, 30, 36))
         self._applied = 0
         self._detected = 0
         self._licensed = False
@@ -311,6 +311,52 @@ class DashboardPage(ScrollPage):
         self._update_info: dict | None = None
         self.layout.addWidget(self.update_banner)
 
+        # ---- safe quick boost (beginner banner) --------------------------
+        boost_fill = QColor(79, 168, 112, 16)
+        boost_border = QColor(79, 168, 112, 42)
+        boost_accent = QColor(79, 168, 112, 150)
+        boost_banner = Panel(
+            fill=boost_fill, border=boost_border, radius=12,
+            accent=boost_accent, accent_width=2.0,
+        )
+        boost_row = QHBoxLayout(boost_banner)
+        boost_row.setContentsMargins(20, 16, 16, 16)
+        boost_row.setSpacing(16)
+        boost_icon = QLabel()
+        boost_icon.setPixmap(icon_for_label("shield", theme.SUCCESS, 18))
+        boost_icon.setFixedSize(20, 20)
+        boost_row.addWidget(boost_icon, 0, Qt.AlignmentFlag.AlignVCenter)
+        boost_col = QVBoxLayout()
+        boost_col.setSpacing(3)
+        boost_title = QLabel("New here? Start with Safe Quick Boost")
+        boost_title.setStyleSheet(f"color: {theme.TEXT}; font-size: 14px; font-weight: 600;")
+        boost_col.addWidget(boost_title)
+        boost_desc = QLabel(
+            "A hand-picked set of low-risk, reversible tweaks that make Windows feel faster — "
+            "no technical knowledge needed. Every change is snapshotted first."
+        )
+        boost_desc.setWordWrap(True)
+        boost_desc.setMinimumWidth(0)
+        boost_desc.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        boost_desc.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        boost_col.addWidget(boost_desc)
+        boost_row.addLayout(boost_col, 1)
+        boost_btn = QPushButton("Apply Safe Quick Boost")
+        boost_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        boost_btn.setFixedHeight(34)
+        boost_btn.setStyleSheet(
+            "QPushButton { background: rgba(79,168,112,0.16); border: 1px solid rgba(79,168,112,0.38);"
+            " border-radius: 9px; color: #B7E8CC; font-size: 12px; font-weight: 600; padding: 0 14px; }"
+            "QPushButton:hover { background: rgba(79,168,112,0.26); }"
+        )
+        boost_btn.clicked.connect(lambda: self.preset_requested.emit("beginner"))
+        boost_row.addWidget(boost_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        boost_note = QLabel("free · reversible")
+        boost_note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        boost_note.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px;")
+        boost_row.addWidget(boost_note, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.layout.addWidget(boost_banner)
+
         # ---- hero --------------------------------------------------------
         accent = QColor(theme.ACCENT)
         accent.setAlphaF(0.55)
@@ -367,7 +413,7 @@ class DashboardPage(ScrollPage):
 
         # ---- stats -------------------------------------------------------
         stats = QHBoxLayout()
-        stats.setSpacing(12)
+        stats.setSpacing(14)
         self.stat_applied = StatTile("Active fixes", "0", f"of {len(TWEAKS)} available", "bolt", theme.ACCENT)
         self.stat_high = StatTile("High impact", str(counts["high"]), "latency & FPS", "gauge", theme.HIGH)
         self.stat_license = StatTile("Licence", "Free", "free mode · key unlocks all", "key", theme.SUCCESS)
@@ -383,7 +429,7 @@ class DashboardPage(ScrollPage):
         lab_row.setSpacing(22)
         lab_col = QVBoxLayout()
         lab_col.setSpacing(2)
-        lab_title = QLabel(theme.no_mnemonic("Latency & FPS lab"))
+        lab_title = QLabel("Latency & FPS lab")
         lab_title.setStyleSheet(f"color: {theme.TEXT}; font-size: 13px; font-weight: 600;")
         lab_col.addWidget(lab_title)
         lab_desc = QLabel(
@@ -425,7 +471,7 @@ class DashboardPage(ScrollPage):
         self.layout.addLayout(preset_head)
 
         presets = QHBoxLayout()
-        presets.setSpacing(12)
+        presets.setSpacing(14)
         safe = PRESETS["safe"]
         comp = PRESETS["competitive"]
         self.preset_safe = PresetTile("safe", safe["name"], "Stability first · conservative", theme.ACCENT, "shield")
@@ -444,7 +490,7 @@ class DashboardPage(ScrollPage):
 
         # ---- two-column details ------------------------------------------
         columns = QHBoxLayout()
-        columns.setSpacing(14)
+        columns.setSpacing(16)
 
         snapshot = Panel()
         snap_layout = QVBoxLayout(snapshot)
@@ -553,8 +599,8 @@ class DashboardPage(ScrollPage):
         self.layout.addLayout(cat_head)
 
         grid = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(12)
+        grid.setHorizontalSpacing(16)
+        grid.setVerticalSpacing(16)
         for index, cat in enumerate(CATEGORIES):
             count = sum(1 for t in TWEAKS if t["category"] == cat["id"])
             tile = CategoryTile(cat, count)
