@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.python-version
+
+# PyInstaller
+build/
+dist/
+*.manifest
+*.spec
+
+# Icons / generated assets
+assets/bleed.ico
+assets/bleed.png
+
+# Screenshots & local smoke output
+screenshots/
+*.log
+
+# Local runtime data (never commit)
+config.json
+state.json
+key.dat
+hwid.cache
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini

@@ -1,0 +1,18 @@
+{
+  "api": {
+    "url": "https://bleed-auth.koki-kn17.workers.dev/v1/verify",
+    "method": "POST",
+    "product_id": "bleed",
+    "api_key": "",
+    "hmac_secret": "",
+    "timeout": 12,
+    "demo_mode": false
+  },
+  "checkpoint_url": "https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75",
+  "free_tier": true,
+  "auto_restore_point": true,
+  "restore_point_cooldown_minutes": 30,
+  "acrylic": true,
+  "telemetry": false,
+  "accent": "#E5484D"
+}

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>bleed — strip the bloat. bleed every frame.</title>
+<meta name="description" content="bleed is a fast Windows PC & gaming optimizer. 50 reversible tweaks across CPU, GPU, network, and latency — every change snapshotted with one-click restore." />
+<link rel="icon" href="bleed.ico" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Cascadia Code', 'Consolas', 'monospace'],
+      },
+      colors: {
+        obsidian: {
+          DEFAULT: '#07070A',
+          50:  '#0E0E12',
+          100: '#141418',
+          200: '#1A1A20',
+          300: '#22222A',
+        },
+        bleed:  '#E11D48',
+        'bleed-glow': 'rgba(225,29,72,0.18)',
+      },
+      borderRadius: {
+        'xl': '14px',
+        '2xl': '18px',
+      },
+    },
+  },
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #07070A;
+    --card: rgba(14,14,18,0.72);
+    --card-border: rgba(255,255,255,0.06);
+    --text: #E8E8ED;
+    --text-dim: #8888A0;
+    --accent: #E11D48;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Geist', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* --- frosted glass cards --- */
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 18px;
+  }
+
+  .glass-sm {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 14px;
+  }
+
+  /* --- glow accents --- */
+  .glow-red {
+    box-shadow: 0 0 40px rgba(225,29,72,0.12), 0 0 80px rgba(225,29,72,0.05);
+  }
+
+  .glow-card:hover {
+    box-shadow: 0 0 32px rgba(225,29,72,0.14), 0 0 64px rgba(225,29,72,0.06);
+    transform: translateY(-2px);
+  }
+
+  /* --- animated gradient border --- */
+  .border-glow {
+    position: relative;
+    overflow: hidden;
+  }
+  .border-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(225,29,72,0.3), transparent 40%, transparent 60%, rgba(225,29,72,0.3));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+  }
+
+  /* --- animated background orbs --- */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .orb-1 { width: 600px; height: 600px; background: #E11D48; top: -200px; right: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: #7C3AED; bottom: 200px; left: -150px; opacity: 0.10; }
+  .orb-3 { width: 300px; height: 300px; background: #E11D48; top: 60%; right: 30%; opacity: 0.08; }
+
+  /* --- benchmark bars --- */
+  @keyframes fill-bar {
+    from { width: 0%; }
+  }
+  .bar-fill {
+    animation: fill-bar 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-play-state: paused;
+  }
+  .bar-fill.animate { animation-play-state: running; }
+
+  /* --- scroll reveals --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* --- hero preview window --- */
+  .preview-window {
+    background: rgba(10,10,16,0.94);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 60px rgba(225,29,72,0.08);
+    overflow: hidden;
+  }
+
+  .preview-sidebar {
+    background: rgba(14,14,20,0.8);
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .preview-tweak {
+    background: rgba(14,14,20,0.7);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 11px;
+  }
+
+  .badge-impact {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  /* --- key flow steps --- */
+  .step-line {
+    position: absolute;
+    top: 24px;
+    left: calc(50% - 1px);
+    width: calc(100% - 48px);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(225,29,72,0.4), rgba(225,29,72,0.1), rgba(225,29,72,0.4));
+  }
+
+  /* --- mobile nav --- */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 16px; right: 16px; background: rgba(14,14,18,0.96); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; gap: 12px; backdrop-filter: blur(24px); z-index: 50; }
+  }
+
+  /* --- scrollbar --- */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ================================================================ -->
+<!-- NAVBAR -->
+<!-- ================================================================ -->
+<nav id="nav" class="fixed top-0 inset-x-0 z-50 px-4 py-3 transition-all duration-300">
+  <div class="glass-sm max-w-6xl mx-auto flex items-center justify-between px-6 py-3">
+    <a href="#" class="flex items-center gap-2.5">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#0E0E12"/>
+        <path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="text-lg font-semibold tracking-tight">bleed</span>
+    </a>
+    <div class="nav-links flex items-center gap-8 text-sm font-medium text-[#8888A0]">
+      <a href="#features" class="hover:text-white transition-colors">Features</a>
+      <a href="#benchmarks" class="hover:text-white transition-colors">Benchmarks</a>
+      <a href="#keys" class="hover:text-white transition-colors">Key System</a>
+      <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+      <a href="https://github.com/NiriXD/bleed/releases/download/Beta/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download v1.1
+      </a>
+    </div>
+    <button id="menu-toggle" class="md:hidden text-[#8888A0] hover:text-white p-1">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ================================================================ -->
+<!-- HERO -->
+<!-- ================================================================ -->
+<section class="relative pt-32 pb-20 px-4 overflow-hidden">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <!-- Badge -->
+    <div class="flex justify-center mb-8">
+      <div class="glass-sm inline-flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#8888A0]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>
+        v1.1.0 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-center leading-[1.08] mb-6">
+      strip the bloat.<br/>
+      <span class="bg-gradient-to-r from-[#E11D48] via-[#F43F5E] to-[#FB7185] bg-clip-text text-transparent">bleed every frame.</span>
+    </h1>
+
+    <!-- Subheadline -->
+    <p class="max-w-2xl mx-auto text-center text-[#8888A0] text-lg leading-relaxed mb-10">
+      A lightweight Windows optimizer that tunes kernel scheduling, GPU command buffers,
+      timer resolution, and network pacing — with zero background services, zero telemetry,
+      and a one-click restore point before every change.
+    </p>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+      <a href="https://github.com/NiriXD/bleed/releases/download/Beta/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download bleed
+      </a>
+      <a href="https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-[rgba(255,255,255,0.12)] hover:border-[rgba(225,29,72,0.4)] hover:bg-[rgba(225,29,72,0.06)] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Get 24h Free Key
+      </a>
+    </div>
+
+    <!-- UI Preview Window -->
+    <div class="preview-window max-w-4xl mx-auto">
+      <!-- Title bar -->
+      <div class="flex items-center gap-2 px-4 py-2.5 bg-[rgba(14,14,20,0.6)] border-b border-[rgba(255,255,255,0.04)]">
+        <svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <span class="text-xs font-medium text-[#8888A0]">bleed</span>
+        <span class="text-[10px] text-[#555] ml-auto font-mono">50 optimisations loaded</span>
+      </div>
+      <!-- Body -->
+      <div class="flex h-[340px]">
+        <!-- Sidebar -->
+        <div class="preview-sidebar w-40 flex-shrink-0 p-3 flex flex-col gap-1.5">
+          <div class="text-[9px] font-semibold text-[#555] uppercase tracking-wider px-2 mb-1">Workspace</div>
+          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] text-xs font-medium text-white">Dashboard</div>
+          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Library</div>
+          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Activity</div>
+          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Settings</div>
+        </div>
+        <!-- Content -->
+        <div class="flex-1 p-4 overflow-hidden">
+          <!-- Stats row -->
+          <div class="flex gap-3 mb-3">
+            <div class="preview-tweak flex-1 px-3 py-2">
+              <div class="text-[9px] text-[#666]">Active fixes</div>
+              <div class="text-lg font-bold text-white">12<span class="text-xs font-normal text-[#555]"> / 50</span></div>
+            </div>
+            <div class="preview-tweak flex-1 px-3 py-2">
+              <div class="text-[9px] text-[#666]">High impact</div>
+              <div class="text-lg font-bold text-[#F43F5E]">12</div>
+            </div>
+            <div class="preview-tweak flex-1 px-3 py-2">
+              <div class="text-[9px] text-[#666]">CPU</div>
+              <div class="text-lg font-bold text-white">4<span class="text-xs font-normal text-[#555]">%</span></div>
+            </div>
+          </div>
+          <!-- Tweak list -->
+          <div class="flex flex-col gap-1.5">
+            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+              <div>
+                <div class="text-[11px] font-semibold text-white">Ultimate Performance</div>
+                <div class="text-[9px] text-[#666]">CPU &amp; Power</div>
+              </div>
+              <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
+            </div>
+            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+              <div>
+                <div class="text-[11px] font-semibold text-white">Enable HAGS</div>
+                <div class="text-[9px] text-[#666]">GPU &amp; Graphics</div>
+              </div>
+              <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
+            </div>
+            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+              <div>
+                <div class="text-[11px] font-semibold text-white">Disable Core Parking</div>
+                <div class="text-[9px] text-[#666]">CPU &amp; Power</div>
+              </div>
+              <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
+            </div>
+            <div class="preview-tweak flex items-center justify-between px-3 py-2 opacity-60">
+              <div>
+                <div class="text-[11px] font-semibold text-white">Disable Nagle's Algorithm</div>
+                <div class="text-[9px] text-[#666]">Network</div>
+              </div>
+              <span class="badge-impact bg-[rgba(255,255,255,0.06)] text-[#888] border border-[rgba(255,255,255,0.08)]">Medium</span>
+            </div>
+            <div class="preview-tweak flex items-center justify-between px-3 py-2 opacity-50">
+              <div>
+                <div class="text-[11px] font-semibold text-white">Disable Transparency</div>
+                <div class="text-[9px] text-[#666]">Visual</div>
+              </div>
+              <span class="badge-impact bg-[rgba(255,255,255,0.04)] text-[#777] border border-[rgba(255,255,255,0.05)]">Low impact</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- FEATURES GRID -->
+<!-- ================================================================ -->
+<section id="features" class="py-24 px-4 relative">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <div class="glass-sm inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono text-[#8888A0] mb-5">
+        50 real, reversible tweaks
+      </div>
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Tune every subsystem</h2>
+      <p class="max-w-xl mx-auto text-[#8888A0] text-lg">Six performance domains. Every change snapshotted with a Windows restore point.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- CPU & Power -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 0ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">CPU &amp; Power</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          Ultimate Performance plan, core parking off, priority separation tuning, and idle-state control. Snappier alt-tabbing, fewer scheduler stalls.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">Core Parking</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Priority</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Throttling</span>
+        </div>
+      </div>
+
+      <!-- GPU & HAGS -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 100ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">GPU &amp; HAGS</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          Hardware-accelerated GPU scheduling, MPO stutter fix, MSI interrupts, and shader cache management. Smoother frame pacing, lower DPC latency.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">HAGS</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">MPO Fix</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">MSI Mode</span>
+        </div>
+      </div>
+
+      <!-- Input Latency -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 200ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">Input Latency</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          0.5&thinsp;ms timer resolution, raw mouse input, MMCSS Games profile, and USB selective suspend off. Consistent 1:1 aim.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">Timer 0.5ms</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Raw Input</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">MMCSS</span>
+        </div>
+      </div>
+
+      <!-- Network -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 300ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><circle cx="12" cy="12" r="1"/><path d="M6.5 8.5a7.8 7.8 0 0111 0"/><path d="M3 5a12 12 0 0118 0"/><path d="M10 15.5a2.8 2.8 0 014 0"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">Network &amp; Ping</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          Nagle's algorithm off, network throttling disabled, DNS (Cloudflare 1.1.1.1), QoS reserve removed, and NetBIOS off. Less jitter, faster DNS.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">Nagle Off</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">DNS</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">QoS</span>
+        </div>
+      </div>
+
+      <!-- Memory -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 400ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/><line x1="14" y1="10" x2="14" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">Memory &amp; Standby</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          SysMain off, standby list purge, prefetcher disabled (SSD), NTFS last-access timestamps off. Less RAM pressure, fewer disk spikes.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">SysMain Off</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Prefetch</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">NTFS</span>
+        </div>
+      </div>
+
+      <!-- System Debloat -->
+      <div class="glass glow-card p-6 transition-all duration-300 reveal" style="transition-delay: 500ms">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] flex items-center justify-center mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg>
+        </div>
+        <h3 class="text-base font-semibold mb-2">System Debloat</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed mb-3">
+          Cortana, Game DVR, Delivery Optimization, telemetry, reserved storage, and background UWP apps — all disabled. Fewer background processes.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] font-medium text-[#F43F5E] bg-[rgba(225,29,72,0.08)] px-2 py-0.5 rounded-md">Telemetry</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Game DVR</span>
+          <span class="text-[10px] font-medium text-[#888] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 rounded-md">Cortana</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Safety callout -->
+    <div class="mt-8 glass border-[rgba(34,197,94,0.15)] p-4 flex items-center gap-3 max-w-2xl mx-auto reveal">
+      <div class="w-8 h-8 rounded-lg bg-[rgba(34,197,94,0.12)] flex items-center justify-center flex-shrink-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <p class="text-sm text-[#8888A0]">Every change is snapshotted with a <span class="text-[#22C55E] font-medium">Windows System Restore point</span>. Revert any tweak or roll back everything in one click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- BENCHMARKS -->
+<!-- ================================================================ -->
+<section id="benchmarks" class="py-24 px-4 bg-[rgba(225,29,72,0.015)]">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <div class="glass-sm inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono text-[#8888A0] mb-5">
+        Real-world testing · Intel i3-6006U · 8GB DDR4
+      </div>
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Measurable gains</h2>
+      <p class="max-w-xl mx-auto text-[#8888A0] text-lg">Before-and-after measurements from a mid-range laptop. Your results will vary — always test.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- FPS -->
+      <div class="glass p-6 reveal">
+        <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">1% Low FPS · CS2 (Not guaranteed, varies on hardware)</div>
+        <div class="flex items-end gap-3 mb-2">
+          <span class="text-3xl font-extrabold text-white">72</span>
+          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-3xl font-extrabold text-[#22C55E]">94</span>
+          <span class="text-xs text-[#22C55E] font-semibold mb-1.5">+31%</span>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#666] w-10 font-mono">Before</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#555] rounded-full" style="width: 47%"></div>
+            </div>
+            <span class="text-[10px] text-[#666] font-mono w-7">72</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#22C55E] w-10 font-mono">After</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#22C55E] rounded-full" style="width: 62%"></div>
+            </div>
+            <span class="text-[10px] text-[#22C55E] font-mono w-7">94</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DPC Latency -->
+      <div class="glass p-6 reveal">
+        <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">DPC Latency · µs (Not guaranteed, varies on hardware)</div>
+        <div class="flex items-end gap-3 mb-2">
+          <span class="text-3xl font-extrabold text-white">412</span>
+          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-3xl font-extrabold text-[#22C55E]">89</span>
+          <span class="text-xs text-[#22C55E] font-semibold mb-1.5">−78%</span>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#666] w-10 font-mono">Before</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#E11D48] rounded-full" style="width: 69%"></div>
+            </div>
+            <span class="text-[10px] text-[#666] font-mono w-9">412</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#22C55E] w-10 font-mono">After</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#22C55E] rounded-full" style="width: 15%"></div>
+            </div>
+            <span class="text-[10px] text-[#22C55E] font-mono w-9">89</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Background processes -->
+      <div class="glass p-6 reveal">
+        <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">Background processes (Not guaranteed, varies on hardware)</div>
+        <div class="flex items-end gap-3 mb-2">
+          <span class="text-3xl font-extrabold text-white">187</span>
+          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-3xl font-extrabold text-[#22C55E]">94</span>
+          <span class="text-xs text-[#22C55E] font-semibold mb-1.5">−50%</span>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#666] w-10 font-mono">Before</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#E11D48] rounded-full" style="width: 78%"></div>
+            </div>
+            <span class="text-[10px] text-[#666] font-mono w-9">187</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-[#22C55E] w-10 font-mono">After</span>
+            <div class="flex-1 h-2.5 bg-[rgba(255,255,255,0.04)] rounded-full overflow-hidden">
+              <div class="bar-fill h-full bg-[#22C55E] rounded-full" style="width: 39%"></div>
+            </div>
+            <span class="text-[10px] text-[#22C55E] font-mono w-9">94</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison widget -->
+    <div class="mt-10 glass p-6 max-w-3xl mx-auto reveal">
+      <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-5">Side-by-side · idle CPU &amp; RAM</div>
+      <div class="grid grid-cols-2 gap-8">
+        <div>
+          <div class="text-[11px] font-semibold text-[#666] mb-3">Stock Windows 10</div>
+          <div class="space-y-3">
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">CPU idle</span><span class="font-mono text-[#E11D48]">4.4%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">RAM used</span><span class="font-mono text-[#EAB308]">3.8 GB</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">Services</span><span class="font-mono text-[#888]">212</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">DPC spikes</span><span class="font-mono text-[#E11D48]">412 µs</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-[#22C55E] mb-3">After bleed</div>
+          <div class="space-y-3">
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">CPU idle</span><span class="font-mono text-[#22C55E]">0.5%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">RAM used</span><span class="font-mono text-[#22C55E]">2.1 GB</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">Services</span><span class="font-mono text-[#22C55E]">94</span></div>
+            <div class="flex justify-between text-sm"><span class="text-[#8888A0]">DPC spikes</span><span class="font-mono text-[#22C55E]">89 µs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- KEY SYSTEM -->
+<!-- ================================================================ -->
+<section id="keys" class="py-24 px-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <div class="glass-sm inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono text-[#8888A0] mb-5">
+        BLEED-XXXX-XXXX-XXXX
+      </div>
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Get a key in 30 seconds</h2>
+      <p class="max-w-xl mx-auto text-[#8888A0] text-lg">Free 24h keys unlock high-impact tweaks and presets. Keys expire, you can always get one for free with ads to support us.</p>
+    </div>
+
+    <div class="relative grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Step 1 -->
+      <div class="glass p-6 text-center reveal relative">
+        <div class="w-12 h-12 rounded-full bg-[rgba(225,29,72,0.12)] border border-[rgba(225,29,72,0.22)] flex items-center justify-center mx-auto mb-4">
+          <span class="text-lg font-extrabold text-[#F43F5E]">1</span>
+        </div>
+        <h3 class="font-semibold mb-2">Click Get Key</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed">
+          Open the checkpoint page directly from bleed. No sign-up, no email — just one click.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="glass p-6 text-center reveal relative">
+        <div class="w-12 h-12 rounded-full bg-[rgba(225,29,72,0.12)] border border-[rgba(225,29,72,0.22)] flex items-center justify-center mx-auto mb-4">
+          <span class="text-lg font-extrabold text-[#F43F5E]">2</span>
+        </div>
+        <h3 class="font-semibold mb-2">Complete Quick Checkpoint</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed">
+          A short verification step that keeps the key system fair. Takes under 30 seconds.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="glass p-6 text-center reveal relative">
+        <div class="w-12 h-12 rounded-full bg-[rgba(34,197,94,0.14)] border border-[rgba(34,197,94,0.22)] flex items-center justify-center mx-auto mb-4">
+          <span class="text-lg font-extrabold text-[#22C55E]">3</span>
+        </div>
+        <h3 class="font-semibold mb-2">Paste &amp; Unlock</h3>
+        <p class="text-sm text-[#8888A0] leading-relaxed">
+          Paste your <span class="font-mono text-[#F43F5E] text-xs">BLEED-XXXX-XXXX-XXXX</span> key and activate. Your key is locked to this PC via HWID.
+        </p>
+      </div>
+
+      <!-- Connector line (desktop only) -->
+      <div class="hidden md:block absolute top-12 left-[18%] right-[18%] h-px bg-gradient-to-r from-[rgba(225,29,72,0.3)] via-[rgba(225,29,72,0.1)] to-[rgba(34,197,94,0.3)]" style="top: 48px;"></div>
+    </div>
+
+    <div class="mt-10 text-center reveal">
+      <a href="https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Get 24h Free Key
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- FAQ -->
+<!-- ================================================================ -->
+<section id="faq" class="py-24 px-4 bg-[rgba(225,29,72,0.015)]">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Questions you might have</h2>
+    </div>
+
+    <div class="space-y-4">
+      <details class="glass p-5 group reveal cursor-pointer" open>
+        <summary class="font-semibold text-white list-none flex items-center justify-between">
+          Is this safe? Can it break my PC?
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="#8888A0" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-[#8888A0] leading-relaxed">
+          bleed creates a Windows System Restore point before making any change. Every tweak is individually reversible with one click, and the "Revert All" button rolls back everything at once. Nothing is hidden — every registry key, service state, and power setting is documented and visible.
+        </p>
+      </details>
+
+      <details class="glass p-5 group reveal cursor-pointer">
+        <summary class="font-semibold text-white list-none flex items-center justify-between">
+          Will my antivirus flag this?
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="#8888A0" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-[#8888A0] leading-relaxed">
+          Some antivirus software flags PyInstaller-packaged executables as false positives because they contain a Python runtime bundled with the app. This is a known issue across the Python ecosystem. bleed is open-source and you can build it yourself from source. Add an exclusion if needed.
+        </p>
+      </details>
+
+      <details class="glass p-5 group reveal cursor-pointer">
+        <summary class="font-semibold text-white list-none flex items-center justify-between">
+          Windows 10 or 11?
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="#8888A0" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-[#8888A0] leading-relaxed">
+          Both. bleed targets Windows 10 (build 19041+) and Windows 11. Some tweaks like HAGS and MSI interrupts require Windows 11 or recent Windows 10 builds with updated GPU drivers.
+        </p>
+      </details>
+
+      <details class="glass p-5 group reveal cursor-pointer">
+        <summary class="font-semibold text-white list-none flex items-center justify-between">
+          Do I need to run it every boot?
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="#8888A0" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-[#8888A0] leading-relaxed">
+          No. bleed writes persistent registry values, power settings, and service configurations. Apply once and the changes survive reboots. The app itself has zero background services and uses ~0.5% CPU while idle.
+        </p>
+      </details>
+
+      <details class="glass p-5 group reveal cursor-pointer">
+        <summary class="font-semibold text-white list-none flex items-center justify-between">
+          What's the free tier vs. premium?
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="#8888A0" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <p class="mt-3 text-sm text-[#8888A0] leading-relaxed">
+          Free mode gives you full access to low and medium-impact tweaks — about 38 of the 50 total. High-impact tweaks (Ultimate Performance, Core Parking, HAGS, MMCSS, Timer Resolution, etc.) plus the one-click presets require a key. Grab a free 24h key above to try everything.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- FOOTER -->
+<!-- ================================================================ -->
+<footer class="py-12 px-4 border-t border-[rgba(255,255,255,0.04)]">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2.5">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <span class="text-sm font-semibold text-[#666]">bleed</span>
+      <span class="text-[10px] font-mono text-[#444]">v1.1.0</span>
+    </div>
+    <div class="flex items-center gap-6 text-xs text-[#555]">
+      <a href="#" class="hover:text-white transition-colors">GitHub</a>
+      <a href="#" class="hover:text-white transition-colors">Discord</a>
+      <span class="text-[#333]">·</span>
+      <span>Windows 10 &amp; 11</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================================================================ -->
+<!-- JS -->
+<!-- ================================================================ -->
+<script>
+// --- Mobile menu toggle ---
+const menuToggle = document.getElementById('menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+menuToggle?.addEventListener('click', () => navLinks?.classList.toggle('open'));
+document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', () => navLinks?.classList.remove('open')));
+
+// --- Scroll-reveal observer ---
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// --- Benchmark bar animation ---
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.querySelectorAll('.bar-fill').forEach(b => b.classList.add('animate')); });
+}, { threshold: 0.3 });
+document.querySelectorAll('#benchmarks .glass').forEach(el => barObserver.observe(el));
+
+// --- Navbar shrink on scroll ---
+const nav = document.getElementById('nav');
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  nav.style.background = y > 40 ? 'rgba(7,7,10,0.85)' : 'transparent';
+  nav.style.backdropFilter = y > 40 ? 'blur(18px)' : 'none';
+  nav.style.webkitBackdropFilter = y > 40 ? 'blur(18px)' : 'none';
+  nav.style.borderBottom = y > 40 ? '1px solid rgba(255,255,255,0.04)' : '1px solid transparent';
+  lastScroll = y;
+});
+
+// --- Smooth scroll for anchor links ---
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    e.preventDefault();
+    document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+
+</body>
+</html>
