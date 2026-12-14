@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> ΓÇó
-  <a href="#installation">Installation</a> ΓÇó
-  <a href="#activation">Key System</a> ΓÇó
+  <a href="#features">Features</a>
+  <a href="#installation">Installation</a>
+  <a href="#activation">Key System</a>
   <a href="#safety">Safety</a>
 </p>
 
