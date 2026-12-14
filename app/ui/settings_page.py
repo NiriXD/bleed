@@ -263,6 +263,13 @@ class SettingsPage(ScrollPage):
         self.boost_status = QLabel("Idle — no game configured")
         self.boost_status.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px;")
         gp.addWidget(self.boost_status)
+        gp.addWidget(self._separator())
+        self.overlay_toggle = ToggleRow(
+            "FPS overlay & crosshair",
+            "Shows live FPS, frame-time graph and a centre crosshair in a click-through overlay. Never hooks the game.",
+            checked=False,
+        )
+        gp.addWidget(self.overlay_toggle)
         self.layout.addWidget(game_panel)
 
         # ---- windows update blocker ----------------------------------------
@@ -419,6 +426,7 @@ class SettingsPage(ScrollPage):
         self.game_boost_toggle.switch.set_silent(bool(cfg.get("game_profiles.enabled", False)))
         self.f_game_exes.edit.setText(", ".join(str(e) for e in exes))
         self.update_blocker_toggle.switch.set_silent(bool(cfg.get("update_blocker", False)))
+        self.overlay_toggle.switch.set_silent(bool(cfg.get("overlay", False)))
         self.set_blocker_status(is_blocked())
         self.boost_status.setText(
             "Ready — boost applies while a listed game is running" if exes else "Idle — add game .exe names below"
@@ -491,9 +499,11 @@ class SettingsPage(ScrollPage):
             "acrylic": self.acrylic_toggle.is_checked(),
             "game_profiles": {
                 "enabled": self.game_boost_toggle.is_checked(),
+                "ask": True,
                 "exes": self._parse_exes(self.f_game_exes.text()),
             },
             "update_blocker": self.update_blocker_toggle.is_checked(),
+            "overlay": self.overlay_toggle.is_checked(),
         }
 
     def _save(self) -> None:

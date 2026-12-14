@@ -32,6 +32,7 @@ from ..key_auth import (
     get_hwid,
     time_remaining,
 )
+from ..overlay import FpsOverlay
 from ..paths import data_dir, logs_dir
 from ..profiles import build_profile, load_profile, parse_profile, save_profile
 from ..update_blocker import apply_block, is_blocked, remove_block
@@ -67,7 +68,10 @@ from .effects import (
     relaunch_as_admin,
 )
 from .icons import logo_pixmap
+from ..launchopts import detect_specs
+from .game_toolkit import GameToolkitPage
 from .key_dialog import ActivationOverlay
+from .network_lab import NetworkLabPage
 from .settings_page import SettingsPage
 from .sidebar import Sidebar
 from .statusbar import SystemBar
@@ -80,6 +84,13 @@ log = logging.getLogger("bleed.window")
 # Maintenance actions shown on the dashboard "Quick maintenance" card; the
 # latest of their last-run timestamps drives the "Last run · …" label.
 MAINTENANCE_IDS = ("temp_clean", "shader_cache_clean", "standby_purge")
+
+
+def _pc_name() -> str:
+    try:
+        return os.environ.get("COMPUTERNAME") or "This PC"
+    except Exception:
+        return "This PC"
 
 
 class DetectionJob(QThread):
@@ -227,11 +238,22 @@ class MainWindow(QWidget):
 
         self.dashboard = DashboardPage(self.stack)
         self.tweaks = TweaksPage(self.stack)
+        self.network = NetworkLabPage(self.stack)
+        self.toolkit = GameToolkitPage(self.stack)
         self.activity = ActivityPage(self.stack)
         self.settings = SettingsPage(self.stack)
-        for page in (self.dashboard, self.tweaks, self.activity, self.settings):
+        for page in (
+            self.dashboard,
+            self.tweaks,
+            self.network,
+            self.toolkit,
+            self.activity,
+            self.settings,
+        ):
             self.stack.addWidget(page)
         self.settings.load_from_config(self.cfg)
+
+        self.overlay = FpsOverlay()
 
         self.activation = ActivationOverlay(self.root, self.cfg, self.hwid)
         self.activation.setGeometry(self.root.rect())
@@ -256,6 +278,10 @@ class MainWindow(QWidget):
         self.dashboard.nav_requested.connect(self._navigate)
         self.dashboard.quick_action.connect(self._on_quick_action)
         self.dashboard.search_requested.connect(self._search_from_dashboard)
+
+        self.network.dns_applied.connect(self._toast)
+        self.toolkit.toast_requested.connect(self._toast)
+        self.game_boost.game_detected.connect(self._on_game_detected)
 
         self.tweaks.apply_requested.connect(self._apply_tweak)
         self.tweaks.revert_requested.connect(self._revert_tweak)
@@ -404,6 +430,22 @@ class MainWindow(QWidget):
     def _on_boost_status(self, message: str) -> None:
         self.activity.append_log(message)
 
+    def _on_game_detected(self, name: str, _exe: str = "") -> None:
+        dlg = ConfirmDialog(
+            self,
+            f"{name} detected",
+            "Boost it while it runs?",
+            "Bleed will raise its priority, hold a 0.5 ms timer resolution and switch to the "
+            "Ultimate Performance power plan. Everything is restored when the game closes.",
+            "Boost",
+            accent=theme.ACCENT,
+            icon="bolt",
+        )
+        if dlg.exec() == QDialog.DialogCode.Accepted and dlg.action == "apply":
+            self.game_boost.approve(name)
+        else:
+            self.game_boost.decline(name)
+
     def _maybe_show_gate(self) -> None:
         if self._is_licensed():
             return
@@ -460,6 +502,10 @@ class MainWindow(QWidget):
         elif key.startswith("cat:"):
             self.tweaks.set_category(key.split(":", 1)[1])
             self.stack.setCurrentWidget(self.tweaks)
+        elif key == "network":
+            self.stack.setCurrentWidget(self.network)
+        elif key == "toolkit":
+            self.stack.setCurrentWidget(self.toolkit)
         elif key == "activity":
             self._refresh_applied_views()
             self.stack.setCurrentWidget(self.activity)
@@ -831,6 +877,12 @@ class MainWindow(QWidget):
         self.game_boost.load_config()
         self.game_boost.start()
 
+        # fps / crosshair overlay
+        if bool(payload.get("overlay", False)):
+            self.overlay.start_overlay()
+        else:
+            self.overlay.stop_overlay()
+
         # windows update / driver blocker (applied immediately on save)
         if bool(payload.get("update_blocker", False)) != blocker_before:
             self._set_update_blocker(bool(payload.get("update_blocker", False)))
@@ -865,13 +917,16 @@ class MainWindow(QWidget):
         )
         if not path:
             return
+        threads, ram = detect_specs()
         payload = build_profile(
             ids,
             {
                 "auto_restore_point": bool(self.cfg.auto_restore_point),
                 "acrylic": bool(self.cfg.get("acrylic", False)),
             },
-            name="Bleed profile",
+            name=f"Bleed profile · {len(ids)} tweaks",
+            author=_pc_name(),
+            hardware=f"{threads} threads · {ram} GB RAM",
         )
         if save_profile(Path(path), payload):
             self._toast(f"Exported {len(ids)} tweaks to a .bleed profile.", "success")
@@ -891,27 +946,52 @@ class MainWindow(QWidget):
         if parsed.get("error"):
             self._toast(str(parsed["error"]), "error")
             return
-        ids = parsed["tweaks"]
-        preview = "\n".join(TWEAK_BY_ID[i]["name"] for i in ids[:6])
-        if len(ids) > 6:
-            preview += f"\n… and {len(ids) - 6} more"
+        ids = list(parsed["tweaks"])
+        licensed = self._is_licensed()
+        lines = []
+        pro_locked = 0
+        for tid in ids[:7]:
+            meta = TWEAK_BY_ID.get(tid)
+            if not meta:
+                continue
+            marker = ""
+            if meta.get("impact") == "high" and not licensed:
+                marker = "  [24h key]"
+                pro_locked += 1
+            lines.append("•  " + meta["name"] + marker)
+        if len(ids) > 7:
+            lines.append(f"… and {len(ids) - 7} more")
+        if pro_locked:
+            lines.append(f"\n{pro_locked} high-impact tweak(s) need a key — they will be skipped on Free mode.")
+        meta_lines = []
+        if parsed.get("author"):
+            meta_lines.append("by " + str(parsed["author"]))
+        if parsed.get("hardware"):
+            meta_lines.append(str(parsed["hardware"]))
+        subtitle = str(parsed["name"]) + (("  ·  " + " · ".join(meta_lines)) if meta_lines else "")
         dlg = ConfirmDialog(
             self,
             f"Apply imported profile ({len(ids)} tweaks)?",
-            str(parsed["name"]),
-            preview,
+            subtitle,
+            "\n".join(lines),
             "Apply profile",
             accent=theme.ACCENT,
             icon="download",
         )
         if dlg.exec() != QDialog.DialogCode.Accepted or dlg.action != "apply":
             return
-        if not self._is_licensed():
-            self.activation.present(
-                False,
-                "Imported profiles combine high-impact optimisations. Activate a key to apply them.",
-            )
-            return
+        # Free tier: drop Pro-only tweaks (they stay locked) and tell the user.
+        if not licensed:
+            skipped = [i for i in ids if TWEAK_BY_ID.get(i, {}).get("impact") == "high"]
+            ids = [i for i in ids if i not in skipped]
+            if skipped:
+                self._toast(
+                    f"Skipped {len(skipped)} high-impact tweak(s) — they need a licence key.",
+                    "warning",
+                )
+            if not ids:
+                self._toast("No applicable tweaks left on Free mode. Activate a key to apply this profile.", "warning")
+                return
         if not is_admin():
             self._ask_elevation("Applying an imported profile changes protected system settings.")
             return
@@ -1064,6 +1144,10 @@ class MainWindow(QWidget):
             pass
         try:
             self.game_boost.stop()
+        except Exception:
+            pass
+        try:
+            self.overlay.stop_overlay()
         except Exception:
             pass
         try:

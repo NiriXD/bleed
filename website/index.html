@@ -196,14 +196,16 @@ tailwind.config = {
       </svg>
       <span class="text-lg font-semibold tracking-tight">bleed</span>
     </a>
-    <div class="nav-links flex items-center gap-8 text-sm font-medium text-[#8888A0]">
+    <div class="nav-links flex items-center gap-6 text-sm font-medium text-[#8888A0]">
       <a href="#features" class="hover:text-white transition-colors">Features</a>
       <a href="#benchmarks" class="hover:text-white transition-colors">Benchmarks</a>
+      <a href="#launch-flags" class="hover:text-white transition-colors">Launch Flags</a>
+      <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
-      <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
-      <a href="https://github.com/NiriXD/bleed/releases/download/Beta/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
+      <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1.0</span>
+      <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download v1.1
+        <span id="nav-download-label">Download v1.1</span>
       </a>
     </div>
     <button id="menu-toggle" class="md:hidden text-[#8888A0] hover:text-white p-1">
@@ -223,7 +225,7 @@ tailwind.config = {
   <div class="max-w-6xl mx-auto relative z-10">
     <!-- Badge -->
     <div class="flex justify-center mb-8">
-      <div class="glass-sm inline-flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#8888A0]">
+      <div id="hero-version" class="glass-sm inline-flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#8888A0]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>
         v1.1.0 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
       </div>
@@ -243,11 +245,14 @@ tailwind.config = {
     </p>
 
     <!-- CTAs -->
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-      <a href="https://github.com/NiriXD/bleed/releases/download/Beta/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)]">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download bleed
-      </a>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+      <div class="flex flex-col items-center gap-2">
+        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="download-primary-label">Download bleed</span>
+        </a>
+        <div id="download-meta" class="text-[11px] font-mono text-[#666]"></div>
+      </div>
       <a href="https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-[rgba(255,255,255,0.12)] hover:border-[rgba(225,29,72,0.4)] hover:bg-[rgba(225,29,72,0.06)] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
         Get 24h Free Key
@@ -578,6 +583,109 @@ tailwind.config = {
 </section>
 
 <!-- ================================================================ -->
+<!-- LAUNCH OPTIONS GENERATOR -->
+<!-- ================================================================ -->
+<section id="launch-flags" class="py-24 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12 reveal">
+      <div class="glass-sm inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono text-[#8888A0] mb-5">
+        Test your hardware · no download needed
+      </div>
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Launch Options Generator</h2>
+      <p class="max-w-xl mx-auto text-[#8888A0] text-lg">Pick your game and hardware, copy hardware-tailored flags, then use them in Steam, Epic or Riot's launcher.</p>
+    </div>
+
+    <div class="glass p-6 md:p-8 reveal">
+      <!-- Game pills -->
+      <div class="mb-6">
+        <div class="text-[11px] font-semibold text-[#888] uppercase tracking-wider mb-3">Game</div>
+        <div id="lg-games" class="flex flex-wrap gap-2">
+          <button data-game="cs2" class="lg-pill bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]">CS2</button>
+          <button data-game="valorant" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Valorant</button>
+          <button data-game="fortnite" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Fortnite</button>
+          <button data-game="apex" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Apex Legends</button>
+          <button data-game="gtav" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">GTA V</button>
+        </div>
+      </div>
+
+      <!-- Hardware toggles -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+        <div>
+          <div class="text-[11px] font-semibold text-[#888] uppercase tracking-wider mb-3">CPU Threads</div>
+          <div id="lg-threads" class="flex flex-wrap gap-2">
+            <button data-threads="4" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">4</button>
+            <button data-threads="6" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">6</button>
+            <button data-threads="8" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">8</button>
+            <button data-threads="12" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">12</button>
+            <button data-threads="16" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">16+</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-[#888] uppercase tracking-wider mb-3">System RAM</div>
+          <div id="lg-ram" class="flex flex-wrap gap-2">
+            <button data-ram="8" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">8GB</button>
+            <button data-ram="16" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">16GB</button>
+            <button data-ram="32" class="lg-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">32GB+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-[11px] font-semibold text-[#888] uppercase tracking-wider">Your launch options</div>
+          <button id="lg-copy" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition-all duration-200">Copy Flags</button>
+        </div>
+        <pre id="lg-output" class="font-mono text-sm text-[#C6C6CE] bg-[rgba(7,7,10,0.7)] border border-[rgba(255,255,255,0.08)] rounded-xl p-4 overflow-x-auto whitespace-pre-wrap min-h-[64px]"></pre>
+      </div>
+      <div id="lg-explains" class="space-y-1.5 mb-6 text-[12px] leading-relaxed text-[#666]"></div>
+
+      <div class="mt-2 rounded-xl border border-[rgba(225,29,72,0.30)] bg-[rgba(225,29,72,0.06)] px-4 py-3 text-sm text-[#F2B7B9]">
+        Want all 50 kernel, timer, and registry tweaks applied automatically? <a href="#download-primary" class="font-semibold underline decoration-[#E11D48] hover:text-white">Download bleed.</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ALL 50 TWEAKS EXPLORER -->
+<!-- ================================================================ -->
+<section id="tweaks" class="py-24 px-4 bg-[rgba(225,29,72,0.015)]">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-10 reveal">
+      <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Inspect All 50 Tweaks</h2>
+      <p class="max-w-xl mx-auto text-[#8888A0] text-lg">Every optimisation the app applies — search, filter and see what's Free vs key-gated.</p>
+    </div>
+
+    <div class="glass p-5 md:p-6 reveal">
+      <input id="tweak-search" type="text" placeholder="Search by name, tag or effect…"
+        class="w-full mb-4 bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.10)] rounded-xl px-4 py-3 text-sm text-white placeholder-[#555] focus:outline-none focus:border-[rgba(225,29,72,0.45)]" />
+
+      <div id="tweak-filters" class="flex flex-wrap gap-2 mb-5">
+        <button data-filter="all" class="tweak-pill bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]">All</button>
+        <button data-filter="high" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">High Impact</button>
+        <button data-filter="medium" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Medium</button>
+        <button data-filter="low" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Low</button>
+        <span class="hidden sm:inline-flex items-center text-[#444]">·</span>
+        <button data-cat="CPU & Power" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">CPU &amp; Power</button>
+        <button data-cat="GPU & HAGS" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">GPU &amp; HAGS</button>
+        <button data-cat="Input Latency" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Input Latency</button>
+        <button data-cat="Network & Ping" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Network &amp; Ping</button>
+        <button data-cat="Memory & Standby" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">Memory &amp; Standby</button>
+        <button data-cat="System Debloat" class="tweak-pill border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white">System Debloat</button>
+      </div>
+
+      <div id="tweak-list" class="space-y-2"></div>
+      <div class="text-center mt-6">
+        <button id="tweak-show-more" class="inline-flex items-center gap-2 border border-[rgba(255,255,255,0.12)] hover:border-[rgba(225,29,72,0.4)] hover:bg-[rgba(225,29,72,0.06)] text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-all duration-200">
+          Show All 50 Tweaks
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
 <!-- KEY SYSTEM -->
 <!-- ================================================================ -->
 <section id="keys" class="py-24 px-4">
@@ -708,7 +816,7 @@ tailwind.config = {
     <div class="flex items-center gap-2.5">
       <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
       <span class="text-sm font-semibold text-[#666]">bleed</span>
-      <span class="text-[10px] font-mono text-[#444]">v1.1.0</span>
+      <span id="footer-version" class="text-[10px] font-mono text-[#444]">v1.1.0</span>
     </div>
     <div class="flex items-center gap-6 text-xs text-[#555]">
       <a href="#" class="hover:text-white transition-colors">GitHub</a>
@@ -762,6 +870,235 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   });
 });
+
+// ================================================================
+// 1. LIVE GITHUB RELEASE SYNC (fallback v1.1.0)
+// ================================================================
+const FALLBACK = {
+  tag: 'v1.1.0',
+  url: 'https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe',
+  size: '41.7 MB',
+  downloads: '',
+};
+function applyRelease(tag, url, size, downloads) {
+  const ver = tag.replace(/^v/i, 'v');
+  document.querySelectorAll('#nav-version, #footer-version').forEach(el => el.textContent = ver);
+  const hero = document.getElementById('hero-version');
+  if (hero) hero.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span> ' + ver + ' &nbsp;//&nbsp; Windows 10 &amp; 11 Ready';
+  ['nav-download', 'download-primary'].forEach(id => {
+    const a = document.getElementById(id);
+    if (a && url) a.href = url;
+  });
+  const nl = document.getElementById('nav-download-label'); if (nl) nl.textContent = 'Download ' + ver;
+  const dl = document.getElementById('download-primary-label'); if (dl) dl.textContent = 'Download bleed';
+  const meta = document.getElementById('download-meta');
+  if (meta) meta.textContent = size + (downloads ? '  ·  ' + downloads + ' downloads' : '');
+}
+(async function syncRelease() {
+  try {
+    const res = await fetch('https://api.github.com/repos/NiriXD/bleed/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error('rate/offline');
+    const rel = await res.json();
+    const tag = rel.tag_name || FALLBACK.tag;
+    const asset = (rel.assets || []).find(a => a.name === 'Bleed.exe');
+    const url = asset ? asset.browser_download_url : (rel.html_url || FALLBACK.url);
+    const size = asset ? (asset.size / 1048576).toFixed(1) + ' MB' : FALLBACK.size;
+    const downloads = asset ? asset.download_count : '';
+    applyRelease(tag, url, size, downloads);
+  } catch (e) {
+    applyRelease(FALLBACK.tag, FALLBACK.url, FALLBACK.size, FALLBACK.downloads);
+  }
+})();
+
+// ================================================================
+// 2. LAUNCH OPTIONS GENERATOR (mirrors app/launchopts.py)
+// ================================================================
+const LGRULES = {
+  cs2: [
+    ['-threads {t}', 'Uses {t} CPU threads so the game spreads its work across your cores.'],
+    ['-high', 'Sets high process priority — less background contention for frame time.'],
+    ['+cl_forcepreload 1', 'Preloads game assets at map start to cut mid-game stutter.'],
+    ['+fps_max 400', 'Raises the FPS cap so the game never artificially limits your monitor.'],
+  ],
+  valorant: [
+    ['-threads {t}', 'Optional: binds the game to {t} CPU threads (Valorant manages its own threads).'],
+    ['-high', 'Requests high priority for the process (game may ignore; harmless).'],
+    ['-fullscreen', 'Forces exclusive fullscreen for the lowest input latency path.'],
+    ['-novid', 'Skips the intro splash so you reach the menu faster.'],
+  ],
+  fortnite: [
+    ['-USEALLAVAILABLECORES', 'Tells the engine every CPU core is available, preventing a thread count cap.'],
+    ['-threads {t}', 'Uses {t} CPU threads for physics and rendering tasks.'],
+    ['-high', 'Raises process priority above background apps.'],
+    ['-window-mode=borderless', 'Borderless mode for instant alt-tabbing with low latency.'],
+  ],
+  apex: [
+    ['+fps_max 0', 'Removes the FPS cap so the engine runs uncapped.'],
+    ['-high', 'High process priority for smoother frame delivery.'],
+    ['-threads {t}', 'Uses {t} CPU threads for simulation and rendering.'],
+    ['-dev', 'Dev mode: disables intro videos for a faster launch.'],
+  ],
+  gtav: [
+    ['-high', 'High process priority for the game process.'],
+    ['-cpuLoadRebalance', 'Balances work across CPU cores to reduce per-core bottlenecks.'],
+    ['-threads {t}', 'Uses {t} CPU threads for game logic.'],
+    ['-ignoreDifferentVideoCard', 'Prevents \'different video card\' warnings after driver updates.'],
+  ],
+};
+const lgState = { game: 'cs2', threads: 8, ram: 16, copied: false };
+function lgRender() {
+  const t = lgState.threads;
+  const flags = [];
+  const explains = [];
+  (LGRULES[lgState.game] || LGRULES.cs2).forEach(([flag, text]) => {
+    const f = flag.replace('{t}', t);
+    flags.push(f);
+    explains.push('<div><span class="font-mono text-[#E11D48]">' + f + '</span> — <span>' + text.replace('{t}', t) + '</span></div>');
+  });
+  if (['cs2', 'gtav', 'apex'].includes(lgState.game)) {
+    const mb = Math.min(8192, Math.max(2048, lgState.ram * 512));
+    flags.push('-heapsize ' + mb);
+    explains.push('<div><span class="font-mono text-[#E11D48]">-heapsize ' + mb + '</span> — <span>Reserves ' + mb + ' MB of memory for the engine, reducing allocation hitches.</span></div>');
+  }
+  document.getElementById('lg-output').textContent = flags.join(' ');
+  document.getElementById('lg-explains').innerHTML = explains.join('');
+  const copy = document.getElementById('lg-copy');
+  copy.textContent = lgState.copied ? 'Copied!' : 'Copy Flags';
+}
+document.querySelectorAll('#lg-games .lg-pill').forEach(btn => btn.addEventListener('click', () => {
+  lgState.game = btn.dataset.game;
+  document.querySelectorAll('#lg-games .lg-pill').forEach(b => {
+    const on = b === btn;
+    b.className = 'lg-pill ' + (on ? 'bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]' : 'border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white');
+  });
+  lgRender();
+}));
+document.querySelectorAll('#lg-threads .lg-pill').forEach(btn => btn.addEventListener('click', () => {
+  lgState.threads = parseInt(btn.dataset.threads, 10);
+  document.querySelectorAll('#lg-threads .lg-pill').forEach(b => {
+    const on = b === btn;
+    b.className = 'lg-pill ' + (on ? 'bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]' : 'border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white');
+  });
+  lgRender();
+}));
+document.querySelectorAll('#lg-ram .lg-pill').forEach(btn => btn.addEventListener('click', () => {
+  lgState.ram = parseInt(btn.dataset.ram, 10);
+  document.querySelectorAll('#lg-ram .lg-pill').forEach(b => {
+    const on = b === btn;
+    b.className = 'lg-pill ' + (on ? 'bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]' : 'border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white');
+  });
+  lgRender();
+}));
+document.getElementById('lg-copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(document.getElementById('lg-output').textContent).catch(() => {});
+  lgState.copied = true; lgRender();
+  setTimeout(() => { lgState.copied = false; lgRender(); }, 1400);
+});
+lgRender();
+
+// ================================================================
+// 3. INSPECT ALL 50 TWEAKS EXPLORER
+// ================================================================
+// The array below is generated from the desktop app's own database.
+const TWEAKS = [
+  {name:"Unlock Ultimate Performance Plan",cat:"cpu",impact:"high",tags:["Performance", "Power"],desc:"Creates and activates Windows' hidden Ultimate Performance power plan, which removes core parking and aggressive power-saving behaviour."},
+  {name:"Disable CPU Core Parking",cat:"cpu",impact:"high",tags:["Performance", "Power", "Latency"],desc:"Forces every CPU core to stay unparked so game threads never wait for a sleeping core to wake up."},
+  {name:"Prioritise Foreground Games",cat:"cpu",impact:"high",tags:["Performance", "Latency"],desc:"Sets Win32PrioritySeparation to 26 (0x1A), giving the foreground game longer CPU time slices and shorter background interruptions."},
+  {name:"Disable Power Throttling",cat:"cpu",impact:"high",tags:["Performance", "Power"],desc:"Stops Windows from silently lowering the clock speed of background and foreground processes to save energy."},
+  {name:"Disable CPU Idle States",cat:"cpu",impact:"medium",tags:["Power", "Latency"],desc:"Disables deep processor idle states so the CPU responds immediately instead of waking from a low-power state."},
+  {name:"Enable Windows Game Mode",cat:"cpu",impact:"medium",tags:["Performance", "Gaming"],desc:"Tells Windows to prioritise the game's CPU and GPU resources and suppress background work while you play."},
+  {name:"Remove Startup App Delay",cat:"cpu",impact:"low",tags:["Boot", "Performance"],desc:"Removes the artificial 10-second delay Windows adds before launching startup applications."},
+  {name:"Disable Fast Startup",cat:"cpu",impact:"medium",tags:["Boot", "Power"],desc:"Makes Windows perform a true full shutdown instead of hibernating the kernel, clearing stale driver and timer state."},
+  {name:"Enable Hardware GPU Scheduling",cat:"gpu",impact:"high",tags:["Graphics", "Performance", "Latency"],desc:"Hands GPU command scheduling to dedicated hardware instead of the CPU driver, reducing scheduling overhead and latency."},
+  {name:"Disable Fullscreen Optimisations",cat:"gpu",impact:"high",tags:["Graphics", "Latency", "Gaming"],desc:"Forces games into true fullscreen exclusive mode instead of the borderless 'fullscreen optimisations' wrapper."},
+  {name:"Disable MPO (Stutter Fix)",cat:"gpu",impact:"medium",tags:["Graphics", "Stability"],desc:"Disables Multi-Plane Overlay, a compositor path that causes flickering or stutter on some GPU/driver/monitor combinations."},
+  {name:"Disable Game DVR Recording",cat:"gpu",impact:"high",tags:["Graphics", "Performance", "Debloat"],desc:"Turns off the background gameplay recorder that constantly captures the last 30 seconds of video."},
+  {name:"Visual Effects: Best Performance",cat:"gpu",impact:"medium",tags:["Performance", "Visuals"],desc:"Switches Windows visual effects to 'Adjust for best performance', disabling shadows, peek and other compositor extras."},
+  {name:"Disable Transparency Effects",cat:"gpu",impact:"low",tags:["Visuals", "Performance"],desc:"Turns off acrylic/blur transparency across Start, taskbar and app windows."},
+  {name:"Disable Window Animations",cat:"gpu",impact:"low",tags:["Visuals", "Responsiveness"],desc:"Removes minimise/maximise and taskbar animations so windows snap instantly."},
+  {name:"Windowed Game Optimisations",cat:"gpu",impact:"medium",tags:["Graphics", "Latency"],desc:"Enables Windows 11's optimised windowed swap-chain path (independent flip, VRR support for borderless games)."},
+  {name:"Clear GPU Shader Caches",cat:"gpu",impact:"low",tags:["Graphics", "Storage", "Maintenance"],desc:"Deletes stale DirectX, NVIDIA and AMD shader caches that can grow to several GB and occasionally cause hitches."},
+  {name:"Purge Standby Memory List",cat:"memory",impact:"medium",tags:["Memory", "Performance"],desc:"Asks Windows to release the standby (cached) memory list immediately instead of waiting for memory pressure."},
+  {name:"Disable SysMain / Superfetch",cat:"memory",impact:"high",tags:["Memory", "Storage", "Performance"],desc:"Stops the SysMain service, which preloads frequently used programs into RAM and can cause constant background disk activity."},
+  {name:"Disable NTFS Last-Access Updates",cat:"memory",impact:"low",tags:["Storage", "Performance"],desc:"Stops NTFS writing a timestamp every time a file is read."},
+  {name:"Disable Hibernation File",cat:"memory",impact:"medium",tags:["Storage", "Power"],desc:"Deletes hiberfil.sys and disables hibernation/fast startup."},
+  {name:"Disable Prefetcher (SSD)",cat:"memory",impact:"medium",tags:["Storage", "Performance"],desc:"Disables Windows prefetching, which is largely redundant on fast SSDs and causes background reads."},
+  {name:"Disable 8.3 Filenames",cat:"memory",impact:"low",tags:["Storage", "Performance"],desc:"Stops NTFS generating legacy 8.3 short filenames for every new file."},
+  {name:"Run SSD TRIM Pass",cat:"memory",impact:"low",tags:["Storage", "Maintenance"],desc:"Sends TRIM commands for all free blocks on the system SSD, helping the controller keep write performance high."},
+  {name:"Disable Reserved Storage",cat:"memory",impact:"medium",tags:["Storage"],desc:"Stops Windows reserving several GB of your drive for update staging and temporary files."},
+  {name:"0.5 ms Timer Resolution",cat:"input",impact:"high",tags:["Latency", "Input"],desc:"Holds a 0.5 ms Windows timer resolution while Bleed is running, so games can request finer scheduling without rounding up to 1–15.6 ms."},
+  {name:"Disable Mouse Acceleration",cat:"input",impact:"medium",tags:["Input", "Latency"],desc:"Sets the classic MarkC mouse fix: zero acceleration thresholds and disables 'Enhance pointer precision'."},
+  {name:"Disable USB Selective Suspend",cat:"input",impact:"low",tags:["Input", "Power", "Latency"],desc:"Prevents Windows from powering down USB ports that idle for a moment."},
+  {name:"Raise Game Thread Priority",cat:"input",impact:"high",tags:["Latency", "Performance"],desc:"Tunes the MMCSS 'Games' task profile: high scheduling category, high SFIO priority and game priority 6."},
+  {name:"Don't Route Scroll to Hovered Apps",cat:"input",impact:"low",tags:["Input", "Responsiveness"],desc:"Stops Windows sending scroll-wheel input to inactive windows under the cursor."},
+  {name:"Enable GPU MSI Interrupts",cat:"input",impact:"medium",tags:["Latency", "Graphics", "Advanced"],desc:"Switches the GPU from legacy line-based interrupts to Message Signaled Interrupts, lowering CPU interrupt overhead."},
+  {name:"Remove Cursor Shadow",cat:"input",impact:"low",tags:["Visuals", "Input"],desc:"Turns off the drop shadow Windows draws under the mouse cursor."},
+  {name:"Disable Nagle's Algorithm",cat:"network",impact:"high",tags:["Network", "Ping", "Latency"],desc:"Sets TcpAckFrequency=1 and TCPNoDelay=1 on every network interface so small game packets are sent immediately."},
+  {name:"Use Cloudflare 1.1.1.1 DNS",cat:"network",impact:"medium",tags:["Network", "Ping", "Privacy"],desc:"Points active network adapters at Cloudflare's 1.1.1.1 / 1.0.0.1 resolvers."},
+  {name:"Flush DNS & Reset Network Stack",cat:"network",impact:"low",tags:["Network", "Maintenance", "Stability"],desc:"Flushes the DNS cache and resets Winsock plus the TCP/IP stack to clear corrupted network state."},
+  {name:"Disable Delivery Optimization P2P",cat:"network",impact:"medium",tags:["Network", "Debloat", "Responsiveness"],desc:"Stops Windows Update from downloading pieces from other PCs and uploading your bandwidth to them."},
+  {name:"Remove Multimedia Network Throttle",cat:"network",impact:"high",tags:["Network", "Ping", "Performance"],desc:"Disables Windows' 10 ms multimedia network throttle and removes the CPU percentage reserved for background tasks."},
+  {name:"Disable NetBIOS over TCP/IP",cat:"network",impact:"low",tags:["Network", "Privacy", "Ping"],desc:"Disables legacy NetBIOS name broadcasts on network adapters."},
+  {name:"Release QoS Reserved Bandwidth",cat:"network",impact:"low",tags:["Network", "Ping"],desc:"Sets the QoS 'reserved bandwidth' policy to 0% instead of the default 20%."},
+  {name:"Disable Network Adapter Sleep",cat:"network",impact:"low",tags:["Network", "Ping", "Power"],desc:"Prevents Windows from turning off the network adapter to save power."},
+  {name:"Disable Telemetry Services",cat:"debloat",impact:"medium",tags:["Privacy", "Debloat", "Performance"],desc:"Stops DiagTrack and the WAP push service, and sets the diagnostic data policy to the lowest level."},
+  {name:"Disable Windows Search Indexing",cat:"debloat",impact:"medium",tags:["Debloat", "Performance", "Storage"],desc:"Stops the WSearch service that constantly crawls your drives to build the Start-menu index."},
+  {name:"Stop Background UWP Apps",cat:"debloat",impact:"medium",tags:["Debloat", "Privacy", "Performance"],desc:"Prevents Store apps from running in the background and using CPU, RAM and network."},
+  {name:"Disable Tips & Suggested Content",cat:"debloat",impact:"low",tags:["Debloat", "Privacy"],desc:"Turns off Windows tips, 'suggested' apps and promotional content in the Start menu and Settings."},
+  {name:"Clean Temp & Cache Files",cat:"debloat",impact:"low",tags:["Storage", "Debloat", "Maintenance"],desc:"Safely deletes contents of user temp, Windows temp, thumbnail and shader cache folders, skipping files in use."},
+  {name:"Disable Cortana",cat:"debloat",impact:"low",tags:["Debloat", "Privacy"],desc:"Disables the Cortana assistant policy."},
+  {name:"Disable Legacy Background Services",cat:"debloat",impact:"low",tags:["Debloat", "Performance"],desc:"Disables rarely used services: Fax, Remote Registry, Maps Broker and Retail Demo."},
+  {name:"Remove Widgets / News Feed",cat:"debloat",impact:"low",tags:["Debloat", "Performance", "Privacy"],desc:"Hides the taskbar Widgets button and disables the news/interests feed."},
+  {name:"Local-Only Start Search",cat:"debloat",impact:"low",tags:["Debloat", "Privacy", "Latency"],desc:"Stops Start-menu searches from hitting Bing and disables Cortana web suggestions."},
+  {name:"Disable Xbox Game Bar Overlay",cat:"debloat",impact:"low",tags:["Debloat", "Gaming", "Performance"],desc:"Disables the Game Bar overlay button, startup panel and Nexus integration."}
+];
+const twState = { filter: 'all', cat: '', q: '', shown: 12 };
+const CAT = { cpu: 'CPU & Power', gpu: 'GPU & HAGS', input: 'Input Latency', network: 'Network & Ping', memory: 'Memory & Standby', debloat: 'System Debloat' };
+function twRender() {
+  const q = twState.q.trim().toLowerCase();
+  const list = TWEAKS.filter(t => {
+    if (twState.filter !== 'all' && t.impact !== twState.filter) return false;
+    if (twState.cat && CAT[t.cat] !== twState.cat) return false;
+    if (q) {
+      const hay = (t.name + ' ' + (t.tags || []).join(' ') + ' ' + t.desc + ' ' + CAT[t.cat]).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const box = document.getElementById('tweak-list');
+  const slice = list.slice(0, twState.shown);
+  box.innerHTML = slice.map(t => {
+    const free = t.impact !== 'high';
+    const impactColor = t.impact === 'high' ? '#F43F5E' : (t.impact === 'medium' ? '#EAB308' : '#22C55E');
+    return '<div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-xl border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.02)] px-4 py-3">' +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-semibold text-white">' + t.name + '</span>' +
+        '<span class="text-[10px] font-mono text-[#555]">' + (CAT[t.cat] || t.cat) + '</span></div>' +
+        '<div class="text-xs text-[#8888A0] leading-relaxed mt-0.5">' + t.desc + '</div>' +
+      '</div>' +
+      '<div class="flex items-center gap-2 shrink-0">' +
+        '<span class="text-[10px] font-semibold px-2.5 py-1 rounded-full border" style="color:' + impactColor + ';border-color:' + impactColor + '55;background:' + impactColor + '1a">' + t.impact.toUpperCase() + '</span>' +
+        '<span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ' + (free ? 'text-[#22C55E] border border-[#22C55E55] bg-[#22C55E1a]' : 'text-[#F43F5E] border border-[#F43F5E55] bg-[#F43F5E1a]') + '">' + (free ? 'FREE' : '24h KEY') + '</span>' +
+      '</div></div>';
+  }).join('') || '<div class="text-center text-sm text-[#555] py-8">No tweaks match those filters.</div>';
+  const btn = document.getElementById('tweak-show-more');
+  if (list.length > twState.shown) { btn.style.display = ''; btn.textContent = 'Show All ' + list.length + ' Tweaks'; }
+  else { btn.style.display = 'none'; }
+}
+document.getElementById('tweak-search').addEventListener('input', e => { twState.q = e.target.value; twState.shown = 12; twRender(); });
+document.querySelectorAll('#tweak-filters .tweak-pill').forEach(btn => btn.addEventListener('click', () => {
+  const key = btn.dataset.cat || btn.dataset.filter;
+  if (btn.dataset.cat) { twState.cat = twState.cat === key ? '' : key; twState.filter = 'all'; }
+  else { twState.filter = twState.filter === key ? 'all' : key; twState.cat = ''; }
+  twState.shown = 12;
+  document.querySelectorAll('#tweak-filters .tweak-pill').forEach(b => {
+    const on = b === btn && !(btn.dataset.cat ? twState.cat === '' && btn.dataset.cat : twState.filter === 'all');
+    b.className = 'tweak-pill ' + (on ? 'bg-[rgba(225,29,72,0.14)] border border-[rgba(225,29,72,0.35)] text-[#F2B7B9]' : 'border border-[rgba(255,255,255,0.10)] text-[#8888A0] hover:text-white');
+  });
+  twRender();
+}));
+document.getElementById('tweak-show-more').addEventListener('click', () => { twState.shown = 999; twRender(); });
+twRender();
 </script>
 
 </body>

@@ -22,6 +22,8 @@ def build_profile(
     applied_ids: list[str],
     config: dict[str, Any] | None = None,
     name: str = "Bleed profile",
+    author: str = "",
+    hardware: str = "",
 ) -> dict[str, Any]:
     tweaks = []
     for tid in applied_ids:
@@ -39,6 +41,8 @@ def build_profile(
         "format_version": FORMAT_VERSION,
         "app_version": __version__,
         "name": name,
+        "author": str(author or ""),
+        "hardware": str(hardware or ""),
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "tweaks": tweaks,
         "settings": dict(config or {}),

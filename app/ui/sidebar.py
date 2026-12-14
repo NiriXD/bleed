@@ -225,10 +225,12 @@ class Sidebar(QWidget):
         root.addSpacing(6)
         self.section_system = SectionLabel("System")
         root.addWidget(self.section_system)
+        self.nav_network = NavButton("network", "Network Lab", "globe", theme.INFO, parent=self)
+        self.nav_toolkit = NavButton("toolkit", "Game Tools", "rocket", theme.ACCENT_2, parent=self)
         self.nav_activity = NavButton("activity", "Activity & safety", "shield", theme.SUCCESS, parent=self)
         self.nav_settings = NavButton("settings", "Settings", "settings", theme.TEXT_DIM, parent=self)
-        root.addWidget(self.nav_activity)
-        root.addWidget(self.nav_settings)
+        for btn in (self.nav_network, self.nav_toolkit, self.nav_activity, self.nav_settings):
+            root.addWidget(btn)
         root.addStretch(1)
 
         for btn in self._all_buttons():
@@ -246,6 +248,8 @@ class Sidebar(QWidget):
             self.nav_dashboard,
             self.nav_all,
             *self.category_buttons.values(),
+            self.nav_network,
+            self.nav_toolkit,
             self.nav_activity,
             self.nav_settings,
         ]

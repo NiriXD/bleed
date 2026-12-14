@@ -789,9 +789,9 @@ class DashboardPage(ScrollPage):
     # -- update banner ------------------------------------------------------
     def show_update_banner(self, info: dict) -> None:
         self._update_info = info
-        self.banner_text.setText(
-            f"Bleed {info.get('version', '')} is available — a newer build has been published."
-        )
+        version = info.get("version", "").lstrip("v")
+        self.banner_text.setText(f"Update available: v{version} — Click to download")
+        self.banner_open.setText("Download")
         self.update_banner.show()
 
     def hide_update_banner(self) -> None:

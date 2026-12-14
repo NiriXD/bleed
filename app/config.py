@@ -29,10 +29,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "acrylic": False,
     "telemetry": False,
     "accent": "#E5484D",
-    # Auto-boost configured games while they run (priority + 0.5 ms timer).
-    "game_profiles": {"enabled": False, "exes": []},
+    # Auto-boost configured games while they run (priority + 0.5 ms timer
+    # + Ultimate power plan, restored on exit). Asks before boosting once.
+    "game_profiles": {
+        "enabled": False,
+        "ask": True,
+        "exes": ["cs2.exe", "valorant.exe", "FortniteClient-Win64-Shipping.exe", "gta5.exe"],
+    },
     # Pause Windows updates + driver auto-install (settings toggle).
     "update_blocker": False,
+    # Hardware-light FPS / frame-time / crosshair overlay.
+    "overlay": False,
     # Silent GitHub release check. Empty string disables it.
     "updater": {"repo": "NiriXD/bleed"},
 }
