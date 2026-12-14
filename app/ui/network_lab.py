@@ -26,48 +26,59 @@ def _rgba(hex_color: str, alpha: float) -> str:
     return f"rgba({r}, {g}, {b}, {alpha:.2f})"
 
 
-class ServerTile(QFrame):
+class ServerTile(QWidget):
+    """One region card: plain labels on the panel surface, no inner boxes."""
+
     def __init__(self, region: str, host: str, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QFrame { background: rgba(255,255,255,0.03);"
-            " border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }"
-        )
         box = QVBoxLayout(self)
-        box.setContentsMargins(14, 12, 14, 12)
+        box.setContentsMargins(4, 2, 4, 2)
         box.setSpacing(4)
         name = QLabel(region)
-        name.setStyleSheet(f"color: {theme.TEXT}; font-size: 12px; font-weight: 600;")
+        name.setStyleSheet(
+            f"color: {theme.TEXT}; font-size: 12px; font-weight: 600;"
+            " background: transparent; border: none;"
+        )
         box.addWidget(name)
         host_label = QLabel(host)
-        host_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 9px;")
+        host_label.setStyleSheet(
+            f"color: {theme.TEXT_FAINT}; font-size: 9px; background: transparent; border: none;"
+        )
         box.addWidget(host_label)
         self.result = QLabel("—")
         self.result.setStyleSheet(
-            f"color: {theme.TEXT_DIM}; font-size: 13px; font-weight: 600; padding-top: 4px;"
+            f"color: {theme.TEXT_DIM}; font-size: 13px; font-weight: 600;"
+            " padding-top: 4px; background: transparent; border: none;"
         )
         box.addWidget(self.result)
         self.sub = QLabel("idle — press Test Ping")
-        self.sub.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 9px;")
+        self.sub.setStyleSheet(
+            f"color: {theme.TEXT_FAINT}; font-size: 9px; background: transparent; border: none;"
+        )
         box.addWidget(self.sub)
 
     def set_result(self, data: dict) -> None:
         if not data.get("ok"):
             self.result.setText("Unreachable")
-            self.result.setStyleSheet(f"color: {theme.DANGER}; font-size: 13px; font-weight: 600;")
+            self.result.setStyleSheet(
+                f"color: {theme.DANGER}; font-size: 13px; font-weight: 600;"
+                " padding-top: 4px; background: transparent; border: none;"
+            )
             self.sub.setText(data.get("host", ""))
             return
         color = color_for_ms(data["min"])
         self.result.setText(f"{data['min']:.0f} ms")
         self.result.setStyleSheet(
-            f"color: {color}; font-size: 13px; font-weight: 600; padding-top: 4px;"
+            f"color: {color}; font-size: 13px; font-weight: 600;"
+            " padding-top: 4px; background: transparent; border: none;"
         )
         self.sub.setText(f"avg {data['avg']:.0f} ms · jitter {data['jitter']:.1f} ms")
 
     def set_busy(self) -> None:
         self.result.setText("Testing…")
         self.result.setStyleSheet(
-            f"color: {theme.TEXT_FAINT}; font-size: 13px; font-weight: 600; padding-top: 4px;"
+            f"color: {theme.TEXT_FAINT}; font-size: 13px; font-weight: 600;"
+            " padding-top: 4px; background: transparent; border: none;"
         )
         self.sub.setText("3 samples")
 
@@ -80,6 +91,7 @@ class NetworkLabPage(ScrollPage):
         self._ping_jobs: list[PingJob] = []
         self._dns_job: DnsBenchJob | None = None
         self._dns_results: dict[str, float | None] = {}
+        self._closed = False
 
         title = QLabel("Network Lab")
         title.setStyleSheet(
@@ -199,39 +211,40 @@ class NetworkLabPage(ScrollPage):
             return
         self.ping_btn.setEnabled(False)
         self.ping_btn.setText("Testing…")
-        jobs = []
+        # Keep every worker referenced on self until it finishes, so Python/Qt
+        # never garbage-collects the C++ PingJob while a ping is in flight.
+        jobs: list[PingJob] = []
         for region, host in GAME_SERVERS:
             self.tiles[region].set_busy()
             job = PingJob(region, host, self)
             job.finished_ping.connect(self._on_ping)
-            job.finished.connect(job.deleteLater)
+            job.finished.connect(self._ping_done)
             jobs.append(job)
             job.start()
         self._ping_jobs = jobs
-        # re-enable when all done
-        self._ping_timer = self._watch_jobs(jobs, self._enable_ping)
 
-    def _watch_jobs(self, jobs, done_cb):
-        from PyQt6.QtCore import QTimer
-
-        timer = QTimer(self)
-        timer.setInterval(120)
-        timer.timeout.connect(
-            lambda: (timer.stop(), done_cb())
-            if not any(j.isRunning() for j in jobs)
-            else None
-        )
-        timer.start()
-        return timer
-
-    def _enable_ping(self) -> None:
-        self.ping_btn.setEnabled(True)
-        self.ping_btn.setText("Test Ping")
+    def _ping_done(self) -> None:
+        # A worker finished; only when the last one completes do we tidy up and
+        # re-enable the button.
+        still_running = [j for j in self._ping_jobs if j.isRunning()]
+        if still_running:
+            return
+        for job in self._ping_jobs:
+            job.deleteLater()
+        self._ping_jobs = []
+        if not self._closed:
+            self.ping_btn.setEnabled(True)
+            self.ping_btn.setText("Test Ping")
 
     def _on_ping(self, data: dict) -> None:
-        tile = self.tiles.get(data.get("region"))
-        if tile is not None:
-            tile.set_result(data)
+        if self._closed:
+            return
+        try:
+            tile = self.tiles.get(data.get("region"))
+            if tile is not None:
+                tile.set_result(data)
+        except RuntimeError:
+            pass
 
     def _bench_dns(self) -> None:
         if self._dns_job and self._dns_job.isRunning():
@@ -249,10 +262,34 @@ class NetworkLabPage(ScrollPage):
     def _dns_done(self) -> None:
         job = self._dns_job
         self._dns_job = None
-        self.dns_btn.setEnabled(True)
-        self.dns_btn.setText("Benchmark DNS")
+        if not self._closed:
+            self.dns_btn.setEnabled(True)
+            self.dns_btn.setText("Benchmark DNS")
         if job is not None:
             job.deleteLater()
+
+    def shutdown(self) -> None:
+        """Stop workers and drop signal connections when the window closes."""
+        self._closed = True
+        for job in self._ping_jobs:
+            try:
+                job.finished_ping.disconnect()
+            except Exception:
+                pass
+            try:
+                job.finished.disconnect(self._ping_done)
+            except Exception:
+                pass
+        job = self._dns_job
+        if job is not None:
+            try:
+                job.finished_dns.disconnect()
+            except Exception:
+                pass
+            try:
+                job.finished.disconnect(self._dns_done)
+            except Exception:
+                pass
 
     def _on_dns(self, data: dict) -> None:
         results = data.get("results", {})

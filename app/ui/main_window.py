@@ -1151,6 +1151,10 @@ class MainWindow(QWidget):
         except Exception:
             pass
         try:
+            self.network.shutdown()
+        except Exception:
+            pass
+        try:
             job = getattr(self, "detection_job", None)
             if job and job.isRunning():
                 job.requestInterruption()

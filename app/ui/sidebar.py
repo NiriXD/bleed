@@ -121,7 +121,9 @@ class NavButton(QWidget):
         if not self.collapsed:
             # Exact pixel sizing keeps the nav labels on the same crisp baseline
             # as native Windows controls (point sizes fall between pixels at 96 DPI).
-            p.setFont(theme.ui_font(13, 600 if self.active else 400, letter_spacing=0.2))
+            # One uniform face, size and weight everywhere — active state is shown
+            # by the accent rail and colour, never by mixing bold weights.
+            p.setFont(theme.ui_font(13, 500, letter_spacing=0.2))
             p.setPen(QColor(theme.TEXT if self.active else theme.TEXT_DIM))
             p.drawText(
                 QRectF(text_x, 0, self.width() - text_x - 34, self.height()),
@@ -155,7 +157,7 @@ class SectionLabel(QWidget):
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        p.setFont(theme.ui_font(10, 600, letter_spacing=0.5))
+        p.setFont(theme.ui_font(10, 500, letter_spacing=0.5))
         p.setPen(QColor(theme.TEXT_FAINT))
         p.drawText(
             QRectF(14, 0, self.width() - 20, self.height()),
@@ -186,7 +188,7 @@ class Sidebar(QWidget):
         header.setContentsMargins(2, 0, 0, 4)
         self.header_label = QLabel("Workspace")
         self.header_label.setStyleSheet(
-            f"color: {theme.TEXT_FAINT}; font-size: 10px; font-weight: 600;"
+            f"color: {theme.TEXT_FAINT}; font-size: 10px; font-weight: 500;"
             " letter-spacing: 0.5px;"
         )
         self.collapse_btn = IconButton("chevron-left", 30, 14, theme.TEXT_FAINT, self, "Collapse sidebar")

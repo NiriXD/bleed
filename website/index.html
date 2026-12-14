@@ -49,6 +49,19 @@ tailwind.config = {
 
   * { box-sizing: border-box; }
 
+  /* --- pill buttons (launch generator + tweak filters) --- */
+  .lg-pill, .tweak-pill {
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  #lg-games, #lg-threads, #lg-ram, #tweak-filters { gap: 8px; row-gap: 8px; }
+
   body {
     background: var(--bg);
     color: var(--text);
@@ -202,7 +215,7 @@ tailwind.config = {
       <a href="#launch-flags" class="hover:text-white transition-colors">Launch Flags</a>
       <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
-      <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1.0</span>
+      <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1</span>
       <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="nav-download-label">Download v1.1</span>
@@ -227,7 +240,7 @@ tailwind.config = {
     <div class="flex justify-center mb-8">
       <div id="hero-version" class="glass-sm inline-flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#8888A0]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>
-        v1.1.0 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
+        v1.1 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
       </div>
     </div>
 
@@ -247,7 +260,14 @@ tailwind.config = {
     <!-- CTAs -->
     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
       <div class="flex flex-col items-center gap-2">
-        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)]">
+        <!-- Crown / king's throne accent -->
+        <svg width="30" height="20" viewBox="0 0 30 20" fill="none" class="drop-shadow-[0_2px_6px_rgba(225,29,72,0.45)]">
+          <path d="M3 15.5 5.6 4.5l5.2 5 4.2-6.6 4.2 6.6 5.2-5L27 15.5H3Z" fill="#E11D48"/>
+          <path d="M3 15.5 5.6 4.5l5.2 5 4.2-6.6 4.2 6.6 5.2-5L27 15.5H3Z" fill="#F4B740" opacity="0.35"/>
+          <rect x="2" y="17" width="26" height="3" rx="1.5" fill="#E11D48"/>
+          <circle cx="15" cy="2.2" r="1.6" fill="#F4B740"/>
+        </svg>
+        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)] ring-1 ring-[rgba(244,183,64,0.35)]">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span id="download-primary-label">Download bleed</span>
         </a>
@@ -259,75 +279,100 @@ tailwind.config = {
       </a>
     </div>
 
-    <!-- UI Preview Window -->
+    <!-- UI Preview Window (mirrors the real v1.1 app) -->
     <div class="preview-window max-w-4xl mx-auto">
       <!-- Title bar -->
       <div class="flex items-center gap-2 px-4 py-2.5 bg-[rgba(14,14,20,0.6)] border-b border-[rgba(255,255,255,0.04)]">
         <svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
         <span class="text-xs font-medium text-[#8888A0]">bleed</span>
-        <span class="text-[10px] text-[#555] ml-auto font-mono">50 optimisations loaded</span>
+        <span class="text-[9px] text-[#555] ml-auto font-mono">v1.1 · 50 optimisations loaded</span>
       </div>
       <!-- Body -->
-      <div class="flex h-[340px]">
+      <div class="flex h-[360px]">
         <!-- Sidebar -->
-        <div class="preview-sidebar w-40 flex-shrink-0 p-3 flex flex-col gap-1.5">
-          <div class="text-[9px] font-semibold text-[#555] uppercase tracking-wider px-2 mb-1">Workspace</div>
-          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] text-xs font-medium text-white">Dashboard</div>
-          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Library</div>
-          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Activity</div>
-          <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-[#666]">Settings</div>
+        <div class="preview-sidebar w-44 flex-shrink-0 p-2.5 flex flex-col gap-[3px] overflow-hidden">
+          <div class="text-[8px] font-semibold text-[#555] uppercase tracking-wider px-2 mb-[2px]">Workspace</div>
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[rgba(225,29,72,0.10)] border border-[rgba(225,29,72,0.18)] text-[10px] font-medium text-white">Dashboard</div>
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium text-[#666]">All tweaks</div>
+          <div class="text-[8px] font-semibold text-[#555] uppercase tracking-wider px-2 mt-1 mb-[2px]">Categories</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">CPU &amp; Power</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">GPU &amp; Graphics</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Memory &amp; Storage</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Input Latency</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Network &amp; Ping</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Debloat &amp; Privacy</div>
+          <div class="text-[8px] font-semibold text-[#555] uppercase tracking-wider px-2 mt-1 mb-[2px]">System</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Network Lab</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Game Tools</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Activity &amp; safety</div>
+          <div class="flex items-center gap-1.5 px-2 py-[3px] rounded-md text-[10px] font-medium text-[#666]">Settings</div>
         </div>
         <!-- Content -->
-        <div class="flex-1 p-4 overflow-hidden">
-          <!-- Stats row -->
-          <div class="flex gap-3 mb-3">
-            <div class="preview-tweak flex-1 px-3 py-2">
-              <div class="text-[9px] text-[#666]">Active fixes</div>
-              <div class="text-lg font-bold text-white">12<span class="text-xs font-normal text-[#555]"> / 50</span></div>
+        <div class="flex-1 p-3 overflow-hidden flex flex-col gap-2.5">
+          <!-- Safe Quick Boost banner -->
+          <div class="flex items-center gap-2 rounded-lg border border-[rgba(79,168,112,0.30)] bg-[rgba(79,168,112,0.08)] px-3 py-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4FA870" stroke-width="2"><path d="M12 2.9 19.3 6v5.6c0 4.5-3.1 7.7-7.3 9.4-4.2-1.7-7.3-4.9-7.3-9.4V6Z"/><path d="m9.1 11.9 2.1 2.1 4.1-4.2"/></svg>
+            <div class="flex-1">
+              <div class="text-[10px] font-semibold text-white">New here? Start with Safe Quick Boost</div>
+              <div class="text-[8px] text-[#8888A0]">Low-risk, reversible tweaks · restore point first</div>
             </div>
-            <div class="preview-tweak flex-1 px-3 py-2">
-              <div class="text-[9px] text-[#666]">High impact</div>
-              <div class="text-lg font-bold text-[#F43F5E]">12</div>
+            <span class="text-[9px] font-semibold text-[#9FD9B6] bg-[rgba(79,168,112,0.14)] border border-[rgba(79,168,112,0.30)] rounded-md px-2 py-1">Apply</span>
+          </div>
+          <!-- Crimson hero card -->
+          <div class="flex items-center gap-3 rounded-lg border border-[rgba(225,29,72,0.25)] bg-[rgba(225,29,72,0.05)] px-3 py-2 border-l-2 border-l-[#E11D48]">
+            <div class="flex-1">
+              <div class="text-[9px] font-semibold text-[#E11D48]">Recommended</div>
+              <div class="text-[11px] font-semibold text-white">Tune once. Play faster.</div>
+              <div class="text-[8px] text-[#8888A0]">Safe Balanced applies only well-tested tweaks — every change is snapshotted.</div>
             </div>
-            <div class="preview-tweak flex-1 px-3 py-2">
-              <div class="text-[9px] text-[#666]">CPU</div>
-              <div class="text-lg font-bold text-white">4<span class="text-xs font-normal text-[#555]">%</span></div>
+            <span class="text-[9px] font-semibold text-white bg-[#E11D48] rounded-md px-2.5 py-1.5">Apply Safe Balanced</span>
+          </div>
+          <!-- 4-stat row -->
+          <div class="grid grid-cols-4 gap-2">
+            <div class="preview-tweak px-2 py-1.5">
+              <div class="text-[8px] text-[#666]">Active fixes</div>
+              <div class="text-sm font-bold text-white">12<span class="text-[10px] font-normal text-[#555]">/50</span></div>
+            </div>
+            <div class="preview-tweak px-2 py-1.5">
+              <div class="text-[8px] text-[#666]">High impact</div>
+              <div class="text-sm font-bold text-[#F43F5E]">12</div>
+            </div>
+            <div class="preview-tweak px-2 py-1.5">
+              <div class="text-[8px] text-[#666]">Licence</div>
+              <div class="text-sm font-bold text-[#4FA870]">Free</div>
+            </div>
+            <div class="preview-tweak px-2 py-1.5">
+              <div class="text-[8px] text-[#666]">Safety</div>
+              <div class="text-sm font-bold text-[#5A8FD0]">On</div>
             </div>
           </div>
           <!-- Tweak list -->
           <div class="flex flex-col gap-1.5">
-            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+            <div class="preview-tweak flex items-center justify-between px-3 py-1.5">
               <div>
-                <div class="text-[11px] font-semibold text-white">Ultimate Performance</div>
-                <div class="text-[9px] text-[#666]">CPU &amp; Power</div>
+                <div class="text-[10px] font-semibold text-white">Ultimate Performance</div>
+                <div class="text-[8px] text-[#666]">CPU &amp; Power</div>
               </div>
               <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
             </div>
-            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+            <div class="preview-tweak flex items-center justify-between px-3 py-1.5">
               <div>
-                <div class="text-[11px] font-semibold text-white">Enable HAGS</div>
-                <div class="text-[9px] text-[#666]">GPU &amp; Graphics</div>
+                <div class="text-[10px] font-semibold text-white">Enable HAGS</div>
+                <div class="text-[8px] text-[#666]">GPU &amp; Graphics</div>
               </div>
               <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
             </div>
-            <div class="preview-tweak flex items-center justify-between px-3 py-2">
+            <div class="preview-tweak flex items-center justify-between px-3 py-1.5 opacity-60">
               <div>
-                <div class="text-[11px] font-semibold text-white">Disable Core Parking</div>
-                <div class="text-[9px] text-[#666]">CPU &amp; Power</div>
-              </div>
-              <span class="badge-impact bg-[rgba(225,29,72,0.15)] text-[#F43F5E] border border-[rgba(225,29,72,0.25)]">High impact</span>
-            </div>
-            <div class="preview-tweak flex items-center justify-between px-3 py-2 opacity-60">
-              <div>
-                <div class="text-[11px] font-semibold text-white">Disable Nagle's Algorithm</div>
-                <div class="text-[9px] text-[#666]">Network</div>
+                <div class="text-[10px] font-semibold text-white">Disable Nagle's Algorithm</div>
+                <div class="text-[8px] text-[#666]">Network &amp; Ping</div>
               </div>
               <span class="badge-impact bg-[rgba(255,255,255,0.06)] text-[#888] border border-[rgba(255,255,255,0.08)]">Medium</span>
             </div>
-            <div class="preview-tweak flex items-center justify-between px-3 py-2 opacity-50">
+            <div class="preview-tweak flex items-center justify-between px-3 py-1.5 opacity-50">
               <div>
-                <div class="text-[11px] font-semibold text-white">Disable Transparency</div>
-                <div class="text-[9px] text-[#666]">Visual</div>
+                <div class="text-[10px] font-semibold text-white">Disable Transparency</div>
+                <div class="text-[8px] text-[#666]">GPU &amp; Graphics</div>
               </div>
               <span class="badge-impact bg-[rgba(255,255,255,0.04)] text-[#777] border border-[rgba(255,255,255,0.05)]">Low impact</span>
             </div>
@@ -816,7 +861,7 @@ tailwind.config = {
     <div class="flex items-center gap-2.5">
       <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
       <span class="text-sm font-semibold text-[#666]">bleed</span>
-      <span id="footer-version" class="text-[10px] font-mono text-[#444]">v1.1.0</span>
+      <span id="footer-version" class="text-[10px] font-mono text-[#444]">v1.1</span>
     </div>
     <div class="flex items-center gap-6 text-xs text-[#555]">
       <a href="#" class="hover:text-white transition-colors">GitHub</a>
@@ -875,13 +920,13 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 // 1. LIVE GITHUB RELEASE SYNC (fallback v1.1.0)
 // ================================================================
 const FALLBACK = {
-  tag: 'v1.1.0',
+  tag: 'v1.1',
   url: 'https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe',
   size: '41.7 MB',
   downloads: '',
 };
 function applyRelease(tag, url, size, downloads) {
-  const ver = tag.replace(/^v/i, 'v');
+  const ver = tag.replace(/^v/i, 'v').replace(/\.0$/, '');
   document.querySelectorAll('#nav-version, #footer-version').forEach(el => el.textContent = ver);
   const hero = document.getElementById('hero-version');
   if (hero) hero.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span> ' + ver + ' &nbsp;//&nbsp; Windows 10 &amp; 11 Ready';

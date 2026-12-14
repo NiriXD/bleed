@@ -277,11 +277,13 @@ class GameToolkitPage(ScrollPage):
             row.addWidget(_badge(badge_text, badge_color))
             action = QPushButton("Enable" if not entry["enabled"] else "Freeze")
             action.setCursor(Qt.CursorShape.PointingHandCursor)
-            action.setFixedSize(56, 24)
+            action.setFixedSize(76, 28)
             action.setStyleSheet(
-                "QPushButton { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);"
-                " border-radius: 7px; color: #A2A2AC; font-size: 10px; font-weight: 500; }"
-                "QPushButton:hover { color: #ECECEF; }"
+                "QPushButton { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);"
+                " border-radius: 8px; color: #D4D4DC; font-size: 11px; font-weight: 600;"
+                " padding: 0 10px; }"
+                "QPushButton:hover { color: #FFFFFF; background: rgba(255,255,255,0.10);"
+                " border-color: rgba(255,255,255,0.20); }"
             )
             action.clicked.connect(lambda _=False, e=entry, b=action: self._toggle_startup(e, b))
             row.addWidget(action)
@@ -321,9 +323,17 @@ class GameToolkitPage(ScrollPage):
         head.addWidget(self.shader_total)
         head.addStretch(1)
         self.purge_btn = QPushButton("Purge all caches")
-        self.purge_btn.setProperty("variant", "danger")
         self.purge_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.purge_btn.setFixedHeight(32)
+        self.purge_btn.setFixedHeight(34)
+        self.purge_btn.setMinimumWidth(160)
+        self.purge_btn.setStyleSheet(
+            "QPushButton { background: rgba(229,72,77,0.16); border: 1px solid rgba(229,72,77,0.42);"
+            " border-radius: 9px; color: #F5A3A6; font-size: 12px; font-weight: 600; padding: 0 18px; }"
+            "QPushButton:hover { background: rgba(229,72,77,0.26); color: #FFC9CC;"
+            " border-color: rgba(229,72,77,0.55); }"
+            "QPushButton:disabled { color: #6C6C78; background: rgba(255,255,255,0.04);"
+            " border-color: rgba(255,255,255,0.07); }"
+        )
         self.purge_btn.setEnabled(False)
         self.purge_btn.clicked.connect(self._purge_shaders)
         head.addWidget(self.purge_btn)
