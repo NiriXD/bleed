@@ -216,7 +216,7 @@ tailwind.config = {
       <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
       <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1</span>
-      <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
+      <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="nav-download-label">Download v1.1</span>
       </a>
@@ -267,7 +267,7 @@ tailwind.config = {
           <rect x="2" y="17" width="26" height="3" rx="1.5" fill="#E11D48"/>
           <circle cx="15" cy="2.2" r="1.6" fill="#F4B740"/>
         </svg>
-        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)] ring-1 ring-[rgba(244,183,64,0.35)]">
+        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)] ring-1 ring-[rgba(244,183,64,0.35)]">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span id="download-primary-label">Download bleed</span>
         </a>
@@ -917,11 +917,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 });
 
 // ================================================================
-// 1. LIVE GITHUB RELEASE SYNC (fallback v1.1.0)
+// 1. LIVE GITHUB RELEASE SYNC (fallback to latest release)
 // ================================================================
 const FALLBACK = {
   tag: 'v1.1',
-  url: 'https://github.com/NiriXD/bleed/releases/download/v1.1.0/Bleed.exe',
+  url: 'https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe',
   size: '41.7 MB',
   downloads: '',
 };
