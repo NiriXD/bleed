@@ -276,26 +276,6 @@ tailwind.config = {
   @keyframes heroFloat { 0%,100%{ transform: translate3d(0,0,0);} 50%{ transform: translate3d(0,-8px,0);} }
   .depth-text { text-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 18px 50px rgba(0,0,0,0.7), 0 0 80px rgba(225,29,72,0.12); }
   .vr-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 40%, rgba(0,0,0,0.55) 100%); }
-  .vr-hud {
-    position: fixed; right: 16px; bottom: 16px; z-index: 90;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 12px; border-radius: 10px;
-    background: rgba(10,10,14,0.72); border: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #B8B8C8;
-    letter-spacing: 0.06em; text-transform: uppercase;
-  }
-  .vr-hud .dot { width: 7px; height: 7px; border-radius: 50%; background: #E11D48; box-shadow: 0 0 10px rgba(225,29,72,0.9); animation: recPulse 1s ease-in-out infinite; }
-  .vr-hint {
-    position: fixed; left: 16px; bottom: 16px; z-index: 90;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 12px; border-radius: 10px;
-    background: rgba(10,10,14,0.72); border: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #B8B8C8;
-    letter-spacing: 0.06em; text-transform: uppercase;
-  }
-  .vr-hint .dot { width: 7px; height: 7px; border-radius: 50%; background: #E11D48; box-shadow: 0 0 10px rgba(225,29,72,0.9); animation: recPulse 1s ease-in-out infinite; }
   @keyframes recPulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.25; transform:scale(.7)} }
   @media (prefers-reduced-motion: reduce) {
     #vr-world, .floaty, .float-idle, .float-idle-alt, .hero-float, .vr-hud .dot, .vr-hint .dot { animation: none !important; transition: none !important; transform: none !important; }
@@ -311,8 +291,6 @@ tailwind.config = {
   </div>
 </div>
 <div class="vr-vignette" aria-hidden="true"></div>
-<div class="vr-hint"><span class="dot"></span><span>VR SPACE</span><span style="color:#555">|</span><span>DRAG TO LOOK</span><span style="color:#555">|</span><span>SCROLL TO FLY</span></div>
-<div class="vr-hud"><span class="dot"></span><span>VR MODE</span><span style="color:#555">|</span><span id="vr-label">LOOK</span><span style="color:#555">|</span><button id="vr-reset" style="background:none;border:none;color:#F87171;font:inherit;cursor:pointer;padding:0;letter-spacing:.06em">RESET VIEW</button></div>
 
 <!-- ================================================================ -->
 <!-- NAVBAR --><!-- ================================================================ -->
@@ -1011,8 +989,6 @@ tailwind.config = {
 // ================================================================
 (() => {
   const world = document.getElementById('vr-world');
-  const label = document.getElementById('vr-label');
-  const resetBtn = document.getElementById('vr-reset');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Build starfield + orbs (background only)
@@ -1079,7 +1055,6 @@ tailwind.config = {
 
   let tx = 0, ty = 0, cx = 0, cy = 0;      // world parallax
   let targetZ = 0, currentZ = 0;             // scroll "fly" depth
-  let dragging = false, lastX = 0, lastY = 0, dragX = 0, dragY = 0;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -1109,37 +1084,13 @@ tailwind.config = {
   }
   requestAnimationFrame(apply);
 
-  // Mouse parallax (subtle)
+  // Mouse parallax (subtle, no drag-to-look)
   window.addEventListener('mousemove', (e) => {
-    if (dragging) return;
     const nx = (e.clientX / window.innerWidth - 0.5);
     const ny = (e.clientY / window.innerHeight - 0.5);
-    tx = clamp(nx * 40 + dragX, -90, 90);
-    ty = clamp(ny * 24 + dragY, -60, 60);
-    if (label) label.textContent = 'LOOK';
+    tx = clamp(nx * 36, -70, 70);
+    ty = clamp(ny * 22, -50, 50);
   }, { passive: true });
-
-  // Drag to look around the space (background only)
-  window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a,button,input,textarea,select,details,summary')) return;
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
-    document.body.style.cursor = 'grabbing';
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    dragX = clamp(dragX + dx * 0.35, -120, 120);
-    dragY = clamp(dragY + dy * 0.25, -80, 80);
-    tx = clamp(tx + dx * 0.35, -120, 120);
-    ty = clamp(ty + dy * 0.25, -80, 80);
-    if (label) label.textContent = 'DRAG';
-  });
-  window.addEventListener('pointerup', () => {
-    dragging = false; document.body.style.cursor = '';
-    if (label) label.textContent = 'LOOK';
-  });
 
   // Scroll = gentle fly-through (background depth only)
   function onScroll() {
@@ -1149,13 +1100,6 @@ tailwind.config = {
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-
-  if (resetBtn) resetBtn.addEventListener('click', () => {
-    tx = ty = cx = cy = 0;
-    dragX = dragY = 0;
-    targetZ = 0; currentZ = 0;
-    if (label) label.textContent = 'LOOK';
-  });
 })();
 </script>
 <script>
