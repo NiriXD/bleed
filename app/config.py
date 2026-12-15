@@ -40,6 +40,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "update_blocker": False,
     # Hardware-light FPS / frame-time / crosshair overlay.
     "overlay": False,
+    # Discord Rich Presence (connects in a background thread; fails silently).
+    "discord_rpc": True,
     # Silent GitHub release check. Empty string disables it.
     "updater": {"repo": "NiriXD/bleed"},
 }

@@ -233,7 +233,12 @@ class SettingsPage(ScrollPage):
             "Uses Windows composition for frosted glass behind the app. Takes effect next launch.",
             checked=True,
         )
-        for row in (self.auto_restore_toggle, self.free_tier_toggle, self.acrylic_toggle):
+        self.discord_rpc_toggle = ToggleRow(
+            "Discord Rich Presence",
+            "Shows your bleed status in Discord (current page and active tweaks). Connects in the background and fails silently if Discord is closed.",
+            checked=True,
+        )
+        for row in (self.auto_restore_toggle, self.free_tier_toggle, self.acrylic_toggle, self.discord_rpc_toggle):
             bp.addWidget(row)
             line = QFrame()
             line.setFixedHeight(1)
@@ -422,6 +427,7 @@ class SettingsPage(ScrollPage):
         self.auto_restore_toggle.switch.set_silent(bool(cfg.auto_restore_point))
         self.free_tier_toggle.switch.set_silent(bool(cfg.free_tier))
         self.acrylic_toggle.switch.set_silent(bool(cfg.get("acrylic", True)))
+        self.discord_rpc_toggle.switch.set_silent(bool(cfg.get("discord_rpc", True)))
         exes = cfg.get("game_profiles.exes", []) or []
         self.game_boost_toggle.switch.set_silent(bool(cfg.get("game_profiles.enabled", False)))
         self.f_game_exes.edit.setText(", ".join(str(e) for e in exes))
@@ -497,6 +503,7 @@ class SettingsPage(ScrollPage):
             "auto_restore_point": self.auto_restore_toggle.is_checked(),
             "free_tier": self.free_tier_toggle.is_checked(),
             "acrylic": self.acrylic_toggle.is_checked(),
+            "discord_rpc": self.discord_rpc_toggle.is_checked(),
             "game_profiles": {
                 "enabled": self.game_boost_toggle.is_checked(),
                 "ask": True,

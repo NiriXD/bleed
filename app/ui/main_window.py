@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 from .. import APP_NAME, __version__, theme
 from ..config import DEFAULT_CONFIG, Config
 from ..detector import detect_tweak
+from ..discord_rpc import DETAILS_LINE, DiscordRPC
 from ..gameboost import GameBoostManager
 from ..key_auth import (
     KeyCache,
@@ -139,6 +140,9 @@ class MainWindow(QWidget):
         self._restore_timer: QTimer | None = None
         self._license_ticks = 0
         self._update_job: UpdateCheckJob | None = None
+        self._rpc_page = "dashboard"
+        self._rpc_boosting: str | None = None
+        self.discord_rpc = DiscordRPC()
         self.game_boost = GameBoostManager(
             self.cfg, self, global_timer_active=lambda: bool(self.executor.timer_active)
         )
@@ -170,6 +174,9 @@ class MainWindow(QWidget):
 
         self._refresh_license_ui()
         self._refresh_applied_views()
+        self._sync_discord_rpc(force=True)
+        if bool(self.cfg.get("discord_rpc", True)):
+            self.discord_rpc.set_enabled(True)
         self.activity.set_restore_info(
             self.executor.state.data.get("restore", {}).get("last_success"),
             bool(self.cfg.auto_restore_point),
@@ -379,6 +386,7 @@ class MainWindow(QWidget):
             else "free mode · key unlocks all"
         )
         self.dashboard.set_counts(len(entries), detected, licensed, hint, bool(self.cfg.auto_restore_point))
+        self._sync_discord_rpc()
 
     def _tick_license(self) -> None:
         self._license_ticks += 1
@@ -429,6 +437,42 @@ class MainWindow(QWidget):
 
     def _on_boost_status(self, message: str) -> None:
         self.activity.append_log(message)
+        msg = str(message or "")
+        # Track boosted game name for Rich Presence.
+        if msg.lower().startswith("boosting "):
+            # "Boosting X – 0.5 ms timer – Ultimate power"
+            name = msg[len("Boosting "):]
+            for sep in (" – ", " - ", " \u2013 ", " \u2014 "):
+                if sep in name:
+                    name = name.split(sep, 1)[0]
+                    break
+            self._rpc_boosting = name.strip() or None
+        elif msg.lower().startswith("idle"):
+            self._rpc_boosting = None
+        self._sync_discord_rpc()
+
+    def _sync_discord_rpc(self, force: bool = False) -> None:
+        """Push the current UI state to Discord Rich Presence (non-blocking)."""
+        rpc = getattr(self, "discord_rpc", None)
+        if rpc is None:
+            return
+        try:
+            applied = len(self.executor.state.data.get("applied", {}))
+        except Exception:
+            applied = 0
+        total = len(TWEAKS)
+        boosting = getattr(self, "_rpc_boosting", None)
+        page = getattr(self, "_rpc_page", "dashboard")
+        if boosting:
+            state = f"Boosting {boosting}"
+        elif page in ("network", "toolkit"):
+            state = "Testing Latency & Frame Pacing"
+        else:
+            state = f"Idle · {applied}/{total} tweaks active"
+        try:
+            rpc.update(state=state, details=DETAILS_LINE)
+        except Exception:
+            pass
 
     def _on_game_detected(self, name: str, _exe: str = "") -> None:
         dlg = ConfirmDialog(
@@ -513,6 +557,8 @@ class MainWindow(QWidget):
             self.settings.load_from_config(self.cfg)
             self.stack.setCurrentWidget(self.settings)
         self.sidebar.set_active(key)
+        self._rpc_page = key
+        self._sync_discord_rpc()
 
     def _focus_search(self) -> None:
         self._navigate("all")
@@ -883,6 +929,10 @@ class MainWindow(QWidget):
         else:
             self.overlay.stop_overlay()
 
+        # Discord Rich Presence (connects/closes on a background thread)
+        self._sync_discord_rpc(force=True)
+        self.discord_rpc.set_enabled(bool(payload.get("discord_rpc", True)))
+
         # windows update / driver blocker (applied immediately on save)
         if bool(payload.get("update_blocker", False)) != blocker_before:
             self._set_update_blocker(bool(payload.get("update_blocker", False)))
@@ -1152,6 +1202,10 @@ class MainWindow(QWidget):
             pass
         try:
             self.network.shutdown()
+        except Exception:
+            pass
+        try:
+            self.discord_rpc.shutdown()
         except Exception:
             pass
         try:
