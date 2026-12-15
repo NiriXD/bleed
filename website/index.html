@@ -199,73 +199,132 @@ tailwind.config = {
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
 
-  /* --- EDIT MODE / camera fx --- */
-  #camera { transform-origin: 50% 18vh; will-change: transform; transition: transform 0.18s cubic-bezier(.2,.8,.2,1); }
-  .cam-shake { animation: camShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
-  .cam-shake-hard { animation: camShakeHard 0.32s linear both; }
-  .cam-punch { animation: camPunch 0.32s cubic-bezier(.2,.9,.2,1) both; }
-  .cam-angle-l { animation: camAngleL 0.65s ease both; }
-  .cam-angle-r { animation: camAngleR 0.65s ease both; }
-  .cam-spin { animation: camSpin 1s cubic-bezier(.16,.84,.24,1) both; }
-  .cam-zoom { animation: camZoom 0.55s cubic-bezier(.2,.9,.2,1) both; }
-  @keyframes camShake {
-    0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
-    15% { transform: translate3d(-10px, 4px, 0) rotate(-0.6deg) scale(1.002); }
-    30% { transform: translate3d(9px, -5px, 0) rotate(0.5deg) scale(1.003); }
-    45% { transform: translate3d(-7px, 3px, 0) rotate(-0.35deg); }
-    60% { transform: translate3d(6px, -2px, 0) rotate(0.25deg); }
-    75% { transform: translate3d(-3px, 2px, 0) rotate(-0.15deg); }
+  /* --- VR / floating mode --- */
+  body { overflow-x: hidden; background: #050508; }
+  main, section, footer { position: relative; }
+  #vr-space {
+    position: fixed; inset: 0; z-index: 0; perspective: 1200px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 0%, rgba(225,29,72,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 70%, rgba(225,29,72,0.08) 0%, transparent 70%),
+      linear-gradient(180deg, #050508 0%, #09090f 100%);
   }
-  @keyframes camShakeHard {
-    0%,100% { transform: translate3d(0,0,0) rotate(0) scale(1); }
-    10% { transform: translate3d(-18px, 8px, 0) rotate(-1.2deg) scale(1.01); }
-    20% { transform: translate3d(16px, -10px, 0) rotate(1.1deg) scale(1.01); }
-    30% { transform: translate3d(-14px, 6px, 0) rotate(-0.9deg); }
-    40% { transform: translate3d(12px, -6px, 0) rotate(0.8deg); }
-    50% { transform: translate3d(-8px, 4px, 0) rotate(-0.5deg); }
-    60% { transform: translate3d(7px, -3px, 0) rotate(0.4deg); }
-    70% { transform: translate3d(-4px, 2px, 0) rotate(-0.2deg); }
-    80% { transform: translate3d(3px, -1px, 0) rotate(0.15deg); }
+  #vr-world {
+    position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+    transform-style: preserve-3d; will-change: transform;
   }
-  @keyframes camPunch { 0%{transform:scale(1)} 20%{transform:scale(1.02) translate3d(0,-6px,0);filter:saturate(1.2) contrast(1.06)} 55%{transform:scale(.996) translate3d(0,2px,0)} 100%{transform:scale(1);filter:none} }
-  @keyframes camAngleL { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(-1.6deg) scale(1.01) translate3d(-10px,0,0)} 60%{transform:rotate(-.4deg)} 100%{transform:rotate(0) scale(1)} }
-  @keyframes camAngleR { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(1.6deg) scale(1.01) translate3d(10px,0,0)} 60%{transform:rotate(.4deg)} 100%{transform:rotate(0) scale(1)} }
-  @keyframes camSpin { 0%{transform:perspective(1400px) rotateY(0deg) scale(1)} 45%{transform:perspective(1400px) rotateY(180deg) scale(.96)} 55%{transform:perspective(1400px) rotateY(180deg) scale(.96)} 100%{transform:perspective(1400px) rotateY(360deg) scale(1)} }
-  @keyframes camZoom { 0%{transform:scale(1)} 30%{transform:scale(1.04)} 100%{transform:scale(1)} }
-  .fx-flash { position:fixed; inset:0; pointer-events:none; z-index:80; background:radial-gradient(ellipse 60% 40% at 50% 30%, rgba(225,29,72,0.28), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.10), transparent 35%); opacity:0; mix-blend-mode:screen; }
-  .fx-flash.fire { animation: fxFlash .28s ease-out both; }
-  @keyframes fxFlash { 0%{opacity:0} 15%{opacity:1} 100%{opacity:0} }
-  .scanlines { position:fixed; inset:0; pointer-events:none; z-index:79; background:repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px); opacity:.35; }
-  .speedlines { position:fixed; inset:-10%; pointer-events:none; z-index:78; opacity:0; background:
-    repeating-conic-gradient(from 0deg at 50% 45%, transparent 0deg 8deg, rgba(255,255,255,0.02) 8deg 9deg),
-    radial-gradient(circle at 50% 45%, transparent 0 18%, rgba(0,0,0,0.25) 70%);
-    transform: scale(1.1); }
-  .speedlines.fire { animation: speedPop .35s ease-out both; }
-  @keyframes speedPop { 0%{opacity:0; transform:scale(1.2) rotate(0deg)} 15%{opacity:.9} 100%{opacity:0; transform:scale(1) rotate(8deg)} }
-  .edit-badge { position:fixed; left:16px; bottom:16px; z-index:90; display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; background:rgba(10,10,14,0.72); border:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); font-family:'JetBrains Mono',monospace; font-size:10px; color:#B8B8C8; letter-spacing:.06em; text-transform:uppercase; }
-  .edit-badge .rec { width:7px; height:7px; border-radius:50%; background:#E11D48; box-shadow:0 0 10px rgba(225,29,72,0.9); animation:recPulse 1s ease-in-out infinite; }
+  .vr-grid {
+    position: absolute; left: -1600px; top: 120px; width: 3200px; height: 2200px;
+    transform: rotateX(78deg) translateZ(-260px);
+    background-image:
+      linear-gradient(rgba(225,29,72,0.22) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(225,29,72,0.18) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(ellipse 60% 60% at 50% 30%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 30%, #000 30%, transparent 100%);
+    opacity: 0.6;
+  }
+  .vr-ring {
+    position: absolute; border-radius: 50%; border: 1px solid rgba(225,29,72,0.22);
+    transform-style: preserve-3d; pointer-events: none;
+  }
+  .vr-ring.r1 { width: 900px; height: 900px; left: -450px; top: -420px; transform: rotateX(74deg) translateZ(-120px); }
+  .vr-ring.r2 { width: 1400px; height: 1400px; left: -700px; top: -660px; transform: rotateX(74deg) translateZ(-220px); border-color: rgba(255,255,255,0.06); }
+  .vr-star {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.7); opacity: 0.5;
+  }
+  #camera {
+    position: relative; z-index: 10;
+    transform-style: preserve-3d;
+    transform-origin: 50% 30vh;
+    will-change: transform;
+  }
+  /* floating panels */
+  .floaty {
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    will-change: transform;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.42), 0 0 0 1px rgba(255,255,255,0.05), 0 0 0 0 rgba(225,29,72,0);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .floaty:hover {
+    box-shadow: 0 34px 90px rgba(0,0,0,0.55), 0 0 50px rgba(225,29,72,0.12), 0 0 0 1px rgba(225,29,72,0.24);
+  }
+  .float-depth-1 { --z: 28px; }
+  .float-depth-2 { --z: 55px; }
+  .float-depth-3 { --z: 90px; }
+  .float-idle { animation: floatIdle 7s ease-in-out infinite; }
+  .float-idle-alt { animation: floatIdleAlt 8.5s ease-in-out infinite; }
+  @keyframes floatIdle {
+    0%,100% { transform: translate3d(0,0,var(--z,28px)) rotateX(0deg) rotateY(0deg); }
+    25% { transform: translate3d(0,-14px,calc(var(--z,28px) + 8px)) rotateX(0.8deg) rotateY(-0.8deg); }
+    50% { transform: translate3d(2px,-5px,var(--z,28px)) rotateX(-0.5deg) rotateY(0.8deg); }
+    75% { transform: translate3d(-2px,-16px,calc(var(--z,28px) + 10px)) rotateX(0.5deg) rotateY(0.3deg); }
+  }
+  @keyframes floatIdleAlt {
+    0%,100% { transform: translate3d(0,0,var(--z,28px)) rotateX(0deg) rotateY(0deg); }
+    30% { transform: translate3d(6px,-16px,calc(var(--z,28px) + 10px)) rotateX(-0.8deg) rotateY(1deg); }
+    60% { transform: translate3d(-5px,-6px,var(--z,28px)) rotateX(0.7deg) rotateY(-0.7deg); }
+  }
+  .vr-orb {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    filter: blur(2px); opacity: 0.55;
+    background: radial-gradient(circle at 30% 30%, rgba(255,120,140,0.9), rgba(225,29,72,0.15) 60%, transparent 70%);
+    box-shadow: 0 0 30px rgba(225,29,72,0.25);
+  }
+  .vr-hint {
+    position: fixed; left: 16px; bottom: 16px; z-index: 90;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 10px;
+    background: rgba(10,10,14,0.72); border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #B8B8C8;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .vr-hint .dot { width: 7px; height: 7px; border-radius: 50%; background: #E11D48; box-shadow: 0 0 10px rgba(225,29,72,0.9); animation: recPulse 1s ease-in-out infinite; }
+  .hero-float { animation: heroFloat 8s ease-in-out infinite; transform-style: preserve-3d; }
+  @keyframes heroFloat { 0%,100%{ transform: translate3d(0,0,0);} 50%{ transform: translate3d(0,-10px,0);} }
+  .depth-text { text-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 18px 50px rgba(0,0,0,0.7), 0 0 80px rgba(225,29,72,0.12); }
+  #camera { transform-style: preserve-3d; }
+  .vr-hud {
+    position: fixed; right: 16px; bottom: 16px; z-index: 90;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 10px;
+    background: rgba(10,10,14,0.72); border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #B8B8C8;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .vr-hud .dot { width: 7px; height: 7px; border-radius: 50%; background: #E11D48; box-shadow: 0 0 10px rgba(225,29,72,0.9); animation: recPulse 1s ease-in-out infinite; }
   @keyframes recPulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.25; transform:scale(.7)} }
-  .cut-title { display:inline-block; }
-  .cut-title.slam { animation:titleSlam .35s cubic-bezier(.2,.9,.2,1) both; }
-  @keyframes titleSlam { 0%{transform:scale(.92) skewX(-8deg); opacity:.4; filter:blur(2px)} 60%{transform:scale(1.03) skewX(2deg); opacity:1; filter:blur(0)} 100%{transform:scale(1) skewX(0)} }
-  .impact-word { display:inline-block; animation:impactWord .45s cubic-bezier(.2,.9,.2,1) both; color:#fff; text-shadow:0 0 28px rgba(225,29,72,.35); }
-  @keyframes impactWord { 0%{transform:translateY(18px) scale(.85) skewX(-10deg); opacity:0} 60%{transform:translateY(-2px) scale(1.04) skewX(2deg); opacity:1} 100%{transform:translateY(0) scale(1) skewX(0)} }
+  .vr-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 40%, rgba(0,0,0,0.55) 100%); }
+  #hero h1 { text-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+  .section-space { padding-top: 6rem; padding-bottom: 6rem; }
   @media (prefers-reduced-motion: reduce) {
-    #camera,.cam-shake,.cam-shake-hard,.cam-punch,.cam-angle-l,.cam-angle-r,.cam-spin,.cam-zoom,.fx-flash.fire,.speedlines.fire,.edit-badge .rec,.cut-title.slam,.impact-word { animation:none !important; transition:none !important; transform:none !important; }
+    #camera, .floaty, .float-idle, .float-idle-alt, .vr-hud .dot { animation: none !important; transition: none !important; transform: none !important; }
   }
 </style>
 </head>
 <body class="min-h-screen">
-<div class="scanlines" aria-hidden="true"></div>
-<div class="speedlines" id="speedlines" aria-hidden="true"></div>
-<div class="fx-flash" id="fx-flash" aria-hidden="true"></div>
-<div class="edit-badge" aria-hidden="true"><span class="rec"></span><span>REC</span><span style="color:#555">|</span><span id="cam-label">CAM A</span><span style="color:#555">|</span><button id="spin-360" style="background:none;border:none;color:#F87171;font:inherit;cursor:pointer;padding:0;letter-spacing:.06em">360°</button></div>
+<div id="vr-space" aria-hidden="true">
+  <div id="vr-world">
+    <div class="vr-grid"></div>
+    <div class="vr-ring r1"></div>
+    <div class="vr-ring r2"></div>
+  </div>
+</div>
+<div class="vr-vignette" aria-hidden="true"></div>
+<div class="vr-hint"><span class="dot"></span><span>VR SPACE</span><span style="color:#555">|</span><span>DRAG TO LOOK</span><span style="color:#555">|</span><span>SCROLL TO FLY</span></div>
+<div class="vr-hud"><span class="dot"></span><span>VR MODE</span><span style="color:#555">|</span><span id="vr-label">LOOK</span><span style="color:#555">|</span><button id="vr-reset" style="background:none;border:none;color:#F87171;font:inherit;cursor:pointer;padding:0;letter-spacing:.06em">RESET VIEW</button></div>
 
 <!-- ================================================================ -->
+<!-- NAVBAR --><!-- ================================================================ -->
 <!-- NAVBAR -->
 <!-- ================================================================ -->
 <nav id="nav" class="fixed top-0 inset-x-0 z-50 px-4 py-3 transition-all duration-300">
-  <div class="glass-sm max-w-6xl mx-auto flex items-center justify-between px-6 py-3">
+  <div class="glass-sm max-w-6xl mx-auto flex items-center justify-between px-6 py-3 floaty float-depth-1">
     <a href="#" class="flex items-center gap-2.5">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
         <rect width="32" height="32" rx="8" fill="#0E0E12"/>
@@ -953,128 +1012,171 @@ tailwind.config = {
 </div><!-- /camera -->
 <script>
 // ================================================================
-// EDIT MODE (camera shake / angles / 360) — no audio
+// VR / FLOATING MODE (interactive, no audio)
 // ================================================================
 (() => {
   const cam = document.getElementById('camera');
-  const flash = document.getElementById('fx-flash');
-  const speed = document.getElementById('speedlines');
-  const label = document.getElementById('cam-label');
-  const spinBtn = document.getElementById('spin-360');
+  const world = document.getElementById('vr-world');
+  const label = document.getElementById('vr-label');
+  const resetBtn = document.getElementById('vr-reset');
   if (!cam) return;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
 
-  let angle = 0, targetAngle = 0, targetX = 0, targetY = 0, curX = 0, curY = 0, ticking = false;
-  let lastScroll = window.scrollY, lastKick = 0;
-
-  function setLabel(name) { if (label) label.textContent = name; }
-  function kick(cls, ms, name) {
-    const now = performance.now();
-    if (now - lastKick < 220) return; // don't spam
-    lastKick = now;
-    cam.classList.remove('cam-shake','cam-shake-hard','cam-punch','cam-angle-l','cam-angle-r','cam-zoom');
-    // restart animation
-    void cam.offsetWidth;
-    cam.classList.add(cls);
-    if (name) setLabel(name);
-    if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
-    if (speed && (cls === 'cam-shake-hard' || cls === 'cam-punch' || cls === 'cam-zoom')) { speed.classList.remove('fire'); void speed.offsetWidth; speed.classList.add('fire'); }
-    window.setTimeout(() => { cam.classList.remove(cls); setLabel('CAM A'); }, ms);
+  // Build floating starfield + orbs
+  if (world && !reduce) {
+    for (let i = 0; i < 80; i++) {
+      const star = document.createElement('div');
+      star.className = 'vr-star';
+      const x = (Math.random() - 0.5) * 2400;
+      const y = (Math.random() - 0.5) * 1400;
+      const z = -200 - Math.random() * 1000;
+      const size = 1 + Math.random() * 2.5;
+      star.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.opacity = (0.2 + Math.random() * 0.7).toFixed(2);
+      world.appendChild(star);
+    }
+    const orbColors = [
+      'radial-gradient(circle at 30% 30%, rgba(255,120,140,0.9), rgba(225,29,72,0.15) 60%, transparent 70%)',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(225,29,72,0.10) 60%, transparent 70%)',
+      'radial-gradient(circle at 30% 30%, rgba(248,113,113,0.9), rgba(120,20,40,0.15) 60%, transparent 70%)'
+    ];
+    for (let i = 0; i < 10; i++) {
+      const orb = document.createElement('div');
+      orb.className = 'vr-orb';
+      const size = 18 + Math.random() * 70;
+      const x = (Math.random() - 0.5) * 1800;
+      const y = (Math.random() - 0.5) * 900;
+      const z = -120 - Math.random() * 700;
+      orb.style.width = size + 'px';
+      orb.style.height = size + 'px';
+      orb.style.left = '0px';
+      orb.style.top = '0px';
+      orb.style.background = orbColors[i % orbColors.length];
+      orb.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+      orb.style.opacity = (0.18 + Math.random() * 0.35).toFixed(2);
+      orb.dataset.baseX = String(x);
+      orb.dataset.baseY = String(y);
+      orb.dataset.baseZ = String(z);
+      orb.dataset.amp = String(10 + Math.random() * 18);
+      orb.dataset.speed = String(0.4 + Math.random() * 0.8);
+      orb.dataset.phase = String(Math.random() * Math.PI * 2);
+      world.appendChild(orb);
+    }
   }
 
-  function doSpin() {
-    cam.classList.remove('cam-spin');
-    void cam.offsetWidth;
-    cam.classList.add('cam-spin');
-    setLabel('CAM 360');
-    if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
-    window.setTimeout(() => { cam.classList.remove('cam-spin'); setLabel('CAM A'); }, 1050);
-  }
-  if (spinBtn) spinBtn.addEventListener('click', doSpin);
-
-  // Scroll -> angle + micro shake on section crossings
-  const sections = Array.from(document.querySelectorAll('section[id]'));
+  // Make key blocks floaty
+  const floatTargets = [
+    ...document.querySelectorAll('#hero .glass-sm, #hero .preview-window, #hero a.inline-flex, #download-primary'),
+    ...document.querySelectorAll('.card, .bento-card, .glass, .tweak-card, .preview-window, .panel, .stat-card'),
+    ...document.querySelectorAll('section .glass-sm, section img, section .rounded-2xl'),
+  ];
   const seen = new Set();
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting && !seen.has(e.target.id)) {
-        seen.add(e.target.id);
-        // alternate camera angle on reveal
-        const dir = (seen.size % 2 === 0) ? 'cam-angle-r' : 'cam-angle-l';
-        kick(dir, 700, dir === 'cam-angle-r' ? 'CAM R' : 'CAM L');
-        const h = e.target.querySelector('h1,h2,h3');
-        if (h) { h.classList.remove('slam'); void h.offsetWidth; h.classList.add('slam'); }
-      }
+  floatTargets.forEach((el, i) => {
+    if (!el || seen.has(el)) return;
+    seen.add(el);
+    if (el.closest('nav') || el.closest('.vr-hud')) return;
+    el.classList.add('floaty');
+    const depth = (i % 3) + 1;
+    el.classList.add('float-depth-' + depth);
+    if (!reduce) el.classList.add(i % 2 === 0 ? 'float-idle' : 'float-idle-alt');
+    el.style.animationDelay = ((i % 9) * 0.35) + 's';
+  });
+
+  let rx = 0, ry = 0, tx = 0, ty = 0;
+  let lookX = 0, lookY = 0, scrollTilt = 0, scrollZ = 0;
+  let dragging = false, lastX = 0, lastY = 0;
+  let auto = 0;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function apply() {
+    if (reduce) return;
+    tx = clamp(lookX + scrollTilt, -12, 12);
+    ty = clamp(lookY, -22, 22);
+    rx += (tx - rx) * 0.06;
+    ry += (ty - ry) * 0.06;
+    cam.style.transform = `perspective(1400px) translate3d(0px, 0px, ${scrollZ.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    if (world) {
+      world.style.transform = `translate3d(-50%, calc(-50% + ${(-scrollZ * 0.15).toFixed(1)}px), ${(-scrollZ * 0.6).toFixed(1)}px) rotateX(${(rx * 0.35).toFixed(2)}deg) rotateY(${(ry * 0.35).toFixed(2)}deg)`;
+      // animate orbs
+      const t = performance.now() * 0.001;
+      world.querySelectorAll('.vr-orb').forEach((orb) => {
+        const bx = parseFloat(orb.dataset.baseX || '0');
+        const by = parseFloat(orb.dataset.baseY || '0');
+        const bz = parseFloat(orb.dataset.baseZ || '0');
+        const amp = parseFloat(orb.dataset.amp || '12');
+        const speed = parseFloat(orb.dataset.speed || '0.6');
+        const phase = parseFloat(orb.dataset.phase || '0');
+        const oy = Math.sin(t * speed + phase) * amp;
+        const ox = Math.cos(t * speed * 0.7 + phase) * (amp * 0.4);
+        orb.style.transform = `translate3d(${(bx + ox).toFixed(1)}px, ${(by + oy).toFixed(1)}px, ${bz.toFixed(1)}px)`;
+      });
+    }
+    requestAnimationFrame(apply);
+  }
+
+  if (!reduce) {
+    requestAnimationFrame(apply);
+
+    window.addEventListener('mousemove', (e) => {
+      if (dragging) return;
+      const nx = (e.clientX / window.innerWidth - 0.5);
+      const ny = (e.clientY / window.innerHeight - 0.5);
+      lookY = nx * 10;
+      lookX = clamp(-ny * 7, -8, 8);
+      if (label) label.textContent = 'LOOK';
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a,button,input,textarea,select,details,summary')) return;
+      dragging = true; lastX = e.clientX; lastY = e.clientY; cam.style.cursor = 'grabbing';
     });
-  }, { threshold: 0.28 });
-  sections.forEach(s => io.observe(s));
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      lookY = clamp(lookY + dx * 0.06, -22, 22);
+      lookX = clamp(lookX - dy * 0.05, -12, 12);
+      if (label) label.textContent = 'DRAG';
+    });
+    window.addEventListener('pointerup', () => { dragging = false; cam.style.cursor = ''; if (label) label.textContent = 'LOOK'; });
 
-  function onScroll() {
-    const y = window.scrollY;
-    const dy = y - lastScroll;
-    lastScroll = y;
-    // velocity punch
-    if (Math.abs(dy) > 90) kick('cam-shake-hard', 360, 'CAM SHAKE');
-    else if (Math.abs(dy) > 55) kick('cam-shake', 420, 'CAM SHAKE');
+    window.addEventListener('scroll', () => {
+      const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+      const p = window.scrollY / max;
+      scrollTilt = - (p - 0.5) * 3.5;
+      scrollZ = (p - 0.5) * 40; // subtle fly-through feel
+    }, { passive: true });
 
-    // subtle camera angle based on scroll position
-    const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
-    const p = y / max;
-    targetAngle = (p - 0.5) * 1.2; // -0.6..0.6 deg
-    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
+    setInterval(() => {
+      if (dragging || document.hidden) return;
+      auto += 0.015;
+      lookY += Math.sin(auto) * 0.06;
+    }, 60);
+
+    document.querySelectorAll('.floaty').forEach((el) => {
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el._popping = true;
+        el.style.animationPlayState = 'paused';
+        el.style.transform = `translate3d(${px * 10}px, ${-6 + py * -6}px, calc(var(--z,28px) + 26px)) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el._popping = false;
+        el.style.transform = '';
+        el.style.animationPlayState = '';
+      });
+    });
+
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      lookX = 0; lookY = 0; scrollTilt = 0; scrollZ = 0; tx = 0; ty = 0;
+      if (label) label.textContent = 'LOOK';
+    });
   }
-
-  // Mouse parallax / angle
-  window.addEventListener('mousemove', (e) => {
-    const nx = (e.clientX / window.innerWidth - 0.5);
-    const ny = (e.clientY / window.innerHeight - 0.5);
-    targetX = nx * 6;
-    targetY = ny * 4;
-    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
-  }, { passive: true });
-
-  function applyCam() {
-    ticking = false;
-    curX += (targetX - curX) * 0.08;
-    curY += (targetY - curY) * 0.08;
-    angle += (targetAngle - angle) * 0.08;
-    // only apply base transform when no animation class is active
-    const active = cam.classList.contains('cam-shake') || cam.classList.contains('cam-shake-hard') || cam.classList.contains('cam-punch') || cam.classList.contains('cam-angle-l') || cam.classList.contains('cam-angle-r') || cam.classList.contains('cam-spin') || cam.classList.contains('cam-zoom');
-    if (!active) {
-      cam.style.transform = `perspective(1400px) rotateZ(${angle.toFixed(3)}deg) translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
-    }
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  // Click punch on key CTAs
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest && e.target.closest('a,button');
-    if (!btn) return;
-    const t = (btn.textContent || '').toLowerCase();
-    if (t.includes('download') || t.includes('get free') || t.includes('apply') || t.includes('copy discord')) {
-      kick('cam-punch', 340, 'CAM CUT');
-    }
-  });
-
-  // Hero title impact on load
-  window.addEventListener('load', () => {
-    const hero = document.querySelector('h1');
-    if (hero) {
-      hero.classList.add('cut-title');
-      // wrap key word "bleed every frame." for impact
-      hero.innerHTML = hero.innerHTML.replace('bleed every frame.', '<span class="impact-word">bleed every frame.</span>');
-      kick('cam-punch', 340, 'CAM CUT');
-    }
-  });
-
-  // occasional idle angle drift keeps it alive
-  setInterval(() => {
-    if (document.hidden) return;
-    targetAngle = (Math.random() - 0.5) * 0.9;
-    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
-  }, 2600);
 })();
 </script>
 <script>
