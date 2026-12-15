@@ -430,14 +430,15 @@ every ID exists (the smoke test validates this).
 
 ---
 
-## Disclaimer
-
-Bleed modifies Windows services, the registry, power plans and network
-settings. It is built to be reversible and to snapshot prior state, but you use
-it at your own risk. Some "gaming optimizations" produce workload-dependent
-gains; benchmark claims vary by hardware and game. Creating a System Restore
-point before large changes is strongly recommended. Not affiliated with
-Microsoft, NVIDIA, AMD or Intel.
-
-Licensed under the MIT License — see [LICENSE](LICENSE). Not affiliated with
-Microsoft, NVIDIA, AMD or Intel.
+> [!WARNING]
+> **Disclaimer**
+>
+> Bleed modifies Windows services, the registry, power plans and network
+> settings. It is built to be reversible and to snapshot prior state, but you use
+> it at your own risk. Some "gaming optimizations" produce workload-dependent
+> gains; benchmark claims vary by hardware and game. Creating a System Restore
+> point before large changes is strongly recommended. Not affiliated with
+> Microsoft, NVIDIA, AMD or Intel.
+>
+> Licensed under the MIT License — see [LICENSE](LICENSE). Not affiliated with
+> Microsoft, NVIDIA, AMD or Intel.
