@@ -198,9 +198,68 @@ tailwind.config = {
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+
+  /* --- EDIT MODE / camera fx --- */
+  #camera { transform-origin: 50% 18vh; will-change: transform; transition: transform 0.18s cubic-bezier(.2,.8,.2,1); }
+  .cam-shake { animation: camShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
+  .cam-shake-hard { animation: camShakeHard 0.32s linear both; }
+  .cam-punch { animation: camPunch 0.32s cubic-bezier(.2,.9,.2,1) both; }
+  .cam-angle-l { animation: camAngleL 0.65s ease both; }
+  .cam-angle-r { animation: camAngleR 0.65s ease both; }
+  .cam-spin { animation: camSpin 1s cubic-bezier(.16,.84,.24,1) both; }
+  .cam-zoom { animation: camZoom 0.55s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes camShake {
+    0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+    15% { transform: translate3d(-10px, 4px, 0) rotate(-0.6deg) scale(1.002); }
+    30% { transform: translate3d(9px, -5px, 0) rotate(0.5deg) scale(1.003); }
+    45% { transform: translate3d(-7px, 3px, 0) rotate(-0.35deg); }
+    60% { transform: translate3d(6px, -2px, 0) rotate(0.25deg); }
+    75% { transform: translate3d(-3px, 2px, 0) rotate(-0.15deg); }
+  }
+  @keyframes camShakeHard {
+    0%,100% { transform: translate3d(0,0,0) rotate(0) scale(1); }
+    10% { transform: translate3d(-18px, 8px, 0) rotate(-1.2deg) scale(1.01); }
+    20% { transform: translate3d(16px, -10px, 0) rotate(1.1deg) scale(1.01); }
+    30% { transform: translate3d(-14px, 6px, 0) rotate(-0.9deg); }
+    40% { transform: translate3d(12px, -6px, 0) rotate(0.8deg); }
+    50% { transform: translate3d(-8px, 4px, 0) rotate(-0.5deg); }
+    60% { transform: translate3d(7px, -3px, 0) rotate(0.4deg); }
+    70% { transform: translate3d(-4px, 2px, 0) rotate(-0.2deg); }
+    80% { transform: translate3d(3px, -1px, 0) rotate(0.15deg); }
+  }
+  @keyframes camPunch { 0%{transform:scale(1)} 20%{transform:scale(1.02) translate3d(0,-6px,0);filter:saturate(1.2) contrast(1.06)} 55%{transform:scale(.996) translate3d(0,2px,0)} 100%{transform:scale(1);filter:none} }
+  @keyframes camAngleL { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(-1.6deg) scale(1.01) translate3d(-10px,0,0)} 60%{transform:rotate(-.4deg)} 100%{transform:rotate(0) scale(1)} }
+  @keyframes camAngleR { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(1.6deg) scale(1.01) translate3d(10px,0,0)} 60%{transform:rotate(.4deg)} 100%{transform:rotate(0) scale(1)} }
+  @keyframes camSpin { 0%{transform:perspective(1400px) rotateY(0deg) scale(1)} 45%{transform:perspective(1400px) rotateY(180deg) scale(.96)} 55%{transform:perspective(1400px) rotateY(180deg) scale(.96)} 100%{transform:perspective(1400px) rotateY(360deg) scale(1)} }
+  @keyframes camZoom { 0%{transform:scale(1)} 30%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  .fx-flash { position:fixed; inset:0; pointer-events:none; z-index:80; background:radial-gradient(ellipse 60% 40% at 50% 30%, rgba(225,29,72,0.28), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.10), transparent 35%); opacity:0; mix-blend-mode:screen; }
+  .fx-flash.fire { animation: fxFlash .28s ease-out both; }
+  @keyframes fxFlash { 0%{opacity:0} 15%{opacity:1} 100%{opacity:0} }
+  .scanlines { position:fixed; inset:0; pointer-events:none; z-index:79; background:repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px); opacity:.35; }
+  .speedlines { position:fixed; inset:-10%; pointer-events:none; z-index:78; opacity:0; background:
+    repeating-conic-gradient(from 0deg at 50% 45%, transparent 0deg 8deg, rgba(255,255,255,0.02) 8deg 9deg),
+    radial-gradient(circle at 50% 45%, transparent 0 18%, rgba(0,0,0,0.25) 70%);
+    transform: scale(1.1); }
+  .speedlines.fire { animation: speedPop .35s ease-out both; }
+  @keyframes speedPop { 0%{opacity:0; transform:scale(1.2) rotate(0deg)} 15%{opacity:.9} 100%{opacity:0; transform:scale(1) rotate(8deg)} }
+  .edit-badge { position:fixed; left:16px; bottom:16px; z-index:90; display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; background:rgba(10,10,14,0.72); border:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); font-family:'JetBrains Mono',monospace; font-size:10px; color:#B8B8C8; letter-spacing:.06em; text-transform:uppercase; }
+  .edit-badge .rec { width:7px; height:7px; border-radius:50%; background:#E11D48; box-shadow:0 0 10px rgba(225,29,72,0.9); animation:recPulse 1s ease-in-out infinite; }
+  @keyframes recPulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.25; transform:scale(.7)} }
+  .cut-title { display:inline-block; }
+  .cut-title.slam { animation:titleSlam .35s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes titleSlam { 0%{transform:scale(.92) skewX(-8deg); opacity:.4; filter:blur(2px)} 60%{transform:scale(1.03) skewX(2deg); opacity:1; filter:blur(0)} 100%{transform:scale(1) skewX(0)} }
+  .impact-word { display:inline-block; animation:impactWord .45s cubic-bezier(.2,.9,.2,1) both; color:#fff; text-shadow:0 0 28px rgba(225,29,72,.35); }
+  @keyframes impactWord { 0%{transform:translateY(18px) scale(.85) skewX(-10deg); opacity:0} 60%{transform:translateY(-2px) scale(1.04) skewX(2deg); opacity:1} 100%{transform:translateY(0) scale(1) skewX(0)} }
+  @media (prefers-reduced-motion: reduce) {
+    #camera,.cam-shake,.cam-shake-hard,.cam-punch,.cam-angle-l,.cam-angle-r,.cam-spin,.cam-zoom,.fx-flash.fire,.speedlines.fire,.edit-badge .rec,.cut-title.slam,.impact-word { animation:none !important; transition:none !important; transform:none !important; }
+  }
 </style>
 </head>
 <body class="min-h-screen">
+<div class="scanlines" aria-hidden="true"></div>
+<div class="speedlines" id="speedlines" aria-hidden="true"></div>
+<div class="fx-flash" id="fx-flash" aria-hidden="true"></div>
+<div class="edit-badge" aria-hidden="true"><span class="rec"></span><span>REC</span><span style="color:#555">|</span><span id="cam-label">CAM A</span><span style="color:#555">|</span><button id="spin-360" style="background:none;border:none;color:#F87171;font:inherit;cursor:pointer;padding:0;letter-spacing:.06em">360°</button></div>
 
 <!-- ================================================================ -->
 <!-- NAVBAR -->
@@ -236,6 +295,7 @@ tailwind.config = {
   </div>
 </nav>
 
+<div id="camera">
 <!-- ================================================================ -->
 <!-- HERO -->
 <!-- ================================================================ -->
@@ -890,6 +950,133 @@ tailwind.config = {
 <!-- ================================================================ -->
 <!-- JS -->
 <!-- ================================================================ -->
+</div><!-- /camera -->
+<script>
+// ================================================================
+// EDIT MODE (camera shake / angles / 360) — no audio
+// ================================================================
+(() => {
+  const cam = document.getElementById('camera');
+  const flash = document.getElementById('fx-flash');
+  const speed = document.getElementById('speedlines');
+  const label = document.getElementById('cam-label');
+  const spinBtn = document.getElementById('spin-360');
+  if (!cam) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  let angle = 0, targetAngle = 0, targetX = 0, targetY = 0, curX = 0, curY = 0, ticking = false;
+  let lastScroll = window.scrollY, lastKick = 0;
+
+  function setLabel(name) { if (label) label.textContent = name; }
+  function kick(cls, ms, name) {
+    const now = performance.now();
+    if (now - lastKick < 220) return; // don't spam
+    lastKick = now;
+    cam.classList.remove('cam-shake','cam-shake-hard','cam-punch','cam-angle-l','cam-angle-r','cam-zoom');
+    // restart animation
+    void cam.offsetWidth;
+    cam.classList.add(cls);
+    if (name) setLabel(name);
+    if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
+    if (speed && (cls === 'cam-shake-hard' || cls === 'cam-punch' || cls === 'cam-zoom')) { speed.classList.remove('fire'); void speed.offsetWidth; speed.classList.add('fire'); }
+    window.setTimeout(() => { cam.classList.remove(cls); setLabel('CAM A'); }, ms);
+  }
+
+  function doSpin() {
+    cam.classList.remove('cam-spin');
+    void cam.offsetWidth;
+    cam.classList.add('cam-spin');
+    setLabel('CAM 360');
+    if (flash) { flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire'); }
+    window.setTimeout(() => { cam.classList.remove('cam-spin'); setLabel('CAM A'); }, 1050);
+  }
+  if (spinBtn) spinBtn.addEventListener('click', doSpin);
+
+  // Scroll -> angle + micro shake on section crossings
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+  const seen = new Set();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !seen.has(e.target.id)) {
+        seen.add(e.target.id);
+        // alternate camera angle on reveal
+        const dir = (seen.size % 2 === 0) ? 'cam-angle-r' : 'cam-angle-l';
+        kick(dir, 700, dir === 'cam-angle-r' ? 'CAM R' : 'CAM L');
+        const h = e.target.querySelector('h1,h2,h3');
+        if (h) { h.classList.remove('slam'); void h.offsetWidth; h.classList.add('slam'); }
+      }
+    });
+  }, { threshold: 0.28 });
+  sections.forEach(s => io.observe(s));
+
+  function onScroll() {
+    const y = window.scrollY;
+    const dy = y - lastScroll;
+    lastScroll = y;
+    // velocity punch
+    if (Math.abs(dy) > 90) kick('cam-shake-hard', 360, 'CAM SHAKE');
+    else if (Math.abs(dy) > 55) kick('cam-shake', 420, 'CAM SHAKE');
+
+    // subtle camera angle based on scroll position
+    const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    const p = y / max;
+    targetAngle = (p - 0.5) * 1.2; // -0.6..0.6 deg
+    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
+  }
+
+  // Mouse parallax / angle
+  window.addEventListener('mousemove', (e) => {
+    const nx = (e.clientX / window.innerWidth - 0.5);
+    const ny = (e.clientY / window.innerHeight - 0.5);
+    targetX = nx * 6;
+    targetY = ny * 4;
+    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
+  }, { passive: true });
+
+  function applyCam() {
+    ticking = false;
+    curX += (targetX - curX) * 0.08;
+    curY += (targetY - curY) * 0.08;
+    angle += (targetAngle - angle) * 0.08;
+    // only apply base transform when no animation class is active
+    const active = cam.classList.contains('cam-shake') || cam.classList.contains('cam-shake-hard') || cam.classList.contains('cam-punch') || cam.classList.contains('cam-angle-l') || cam.classList.contains('cam-angle-r') || cam.classList.contains('cam-spin') || cam.classList.contains('cam-zoom');
+    if (!active) {
+      cam.style.transform = `perspective(1400px) rotateZ(${angle.toFixed(3)}deg) translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Click punch on key CTAs
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('a,button');
+    if (!btn) return;
+    const t = (btn.textContent || '').toLowerCase();
+    if (t.includes('download') || t.includes('get free') || t.includes('apply') || t.includes('copy discord')) {
+      kick('cam-punch', 340, 'CAM CUT');
+    }
+  });
+
+  // Hero title impact on load
+  window.addEventListener('load', () => {
+    const hero = document.querySelector('h1');
+    if (hero) {
+      hero.classList.add('cut-title');
+      // wrap key word "bleed every frame." for impact
+      hero.innerHTML = hero.innerHTML.replace('bleed every frame.', '<span class="impact-word">bleed every frame.</span>');
+      kick('cam-punch', 340, 'CAM CUT');
+    }
+  });
+
+  // occasional idle angle drift keeps it alive
+  setInterval(() => {
+    if (document.hidden) return;
+    targetAngle = (Math.random() - 0.5) * 0.9;
+    if (!ticking) { ticking = true; requestAnimationFrame(applyCam); }
+  }, 2600);
+})();
+</script>
 <script>
 // --- Mobile menu toggle ---
 const menuToggle = document.getElementById('menu-toggle');
