@@ -1,12 +1,12 @@
 # Bleed
 <p align="left">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/GUI-PyQt6-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="PyQt6" />
-  <img src="https://img.shields.io/badge/Tweaks-50%20Reversible-8B7CFF?style=for-the-badge" alt="50 Reversible Tweaks" />
-  <a href="https://getbleed.surge.sh"><img src="https://img.shields.io/badge/Website-getbleed.surge.sh-8B7CFF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" /></a>
-  <a href="https://github.com/blob/main/LICENSE"><img src="https://img.shields.io/github/license/NiriXD/bleed?style=for-the-badge&color=8B7CFF" alt="MIT License" /></a>
-  <a href="https://github.com/stargazers"><img src="https://img.shields.io/github/stars/NiriXD/bleed?style=for-the-badge&color=8B7CFF" alt="GitHub Stars" /></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-8B7CFF?style=flat&labelColor=18181B&logo=windows&logoColor=white" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-8B7CFF?style=flat&labelColor=18181B&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/PyQt6-GUI-8B7CFF?style=flat&labelColor=18181B&logo=qt&logoColor=white" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/Tweaks-50%20Reversible-8B7CFF?style=flat&labelColor=18181B" alt="50 Reversible Tweaks" />
+  <a href="https://getbleed.surge.sh"><img src="https://img.shields.io/badge/Website-Live-8B7CFF?style=flat&labelColor=18181B&logo=googlechrome&logoColor=white" alt="Website" /></a>
+  <a href="https://github.com/blob/main/LICENSE"><img src="https://img.shields.io/github/license/NiriXD/bleed?style=flat&labelColor=18181B&color=8B7CFF" alt="MIT License" /></a>
+  <a href="https://github.com/stargazers"><img src="https://img.shields.io/github/stars/NiriXD/bleed?style=flat&labelColor=18181B&color=8B7CFF" alt="GitHub Stars" /></a>
 </p>
 
 A dark, glassmorphic Windows PC & gaming optimizer built with **Python + PyQt6**.
