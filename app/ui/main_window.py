@@ -758,6 +758,16 @@ class MainWindow(QWidget):
                 self.tweaks.set_applied(tid, self.executor.state.is_applied(tid))
             self._toast(result.message, "warning" if result.failed else "success")
             self.activity.append_log(result.message)
+            if preset.get("name"):
+                try:
+                    self.dashboard.show_boost_summary(
+                        str(preset["name"]),
+                        len(result.applied),
+                        len(result.failed),
+                        len(preset.get("ids") or []),
+                    )
+                except Exception:
+                    pass
         else:
             self._toast(result.message, "error")
             self.activity.append_log("✗ " + result.message)

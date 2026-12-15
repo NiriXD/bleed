@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>bleed — strip the bloat. bleed every frame.</title>
 <meta name="description" content="bleed is a fast Windows PC & gaming optimizer. 50 reversible tweaks across CPU, GPU, network, and latency — every change snapshotted with one-click restore." />
+<meta name="theme-color" content="#E11D48" />
+<meta property="og:title" content="bleed — strip the bloat. bleed every frame." />
+<meta property="og:description" content="A lightweight, zero-bloat Windows 10 & 11 gaming optimizer. 50 reversible tweaks for lower input latency, higher 1% lows, and cleaner frame pacing." />
+<meta property="og:url" content="https://getbleed.surge.sh/" />
+<meta property="og:type" content="website" />
 <link rel="icon" href="bleed.ico" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -216,6 +221,10 @@ tailwind.config = {
       <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
       <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1</span>
+      <a id="nav-star" href="https://github.com/NiriXD/bleed" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E8E8ED] glass-sm hover:border-[rgba(225,29,72,0.35)] transition-all duration-200">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span id="nav-star-label">Star on GitHub</span>
+      </a>
       <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="nav-download-label">Download v1.1</span>
@@ -272,6 +281,12 @@ tailwind.config = {
           <span id="download-primary-label">Download bleed</span>
         </a>
         <div id="download-meta" class="text-[11px] font-mono text-[#666]"></div>
+        <details class="mt-2 w-full max-w-[420px] text-left glass-sm px-4 py-2.5 cursor-pointer">
+          <summary class="text-[11px] font-medium text-[#B8B8C8] select-none">First-time launch (Windows SmartScreen)</summary>
+          <div class="mt-2 text-[11px] leading-relaxed text-[#8888A0]">
+            bleed is an open-source build without a commercial code-signing certificate, so Windows may show a SmartScreen prompt. Click <span class="text-white font-medium">More info</span>, then <span class="text-white font-medium">Run anyway</span> to launch Bleed.exe.
+          </div>
+        </details>
       </div>
       <a href="https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75" target="_blank" rel="noopener" class="inline-flex items-center gap-2 border border-[rgba(255,255,255,0.12)] hover:border-[rgba(225,29,72,0.4)] hover:bg-[rgba(225,29,72,0.06)] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -939,7 +954,19 @@ function applyRelease(tag, url, size, downloads) {
   const meta = document.getElementById('download-meta');
   if (meta) meta.textContent = size + (downloads ? '  ·  ' + downloads + ' downloads' : '');
 }
+async function syncStars() {
+  try {
+    const r = await fetch('https://api.github.com/repos/NiriXD/bleed', { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status);
+    const repo = await r.json();
+    const count = typeof repo.stargazers_count === 'number' ? repo.stargazers_count : null;
+    const label = document.getElementById('nav-star-label');
+    if (label && count !== null) label.textContent = 'Star on GitHub (' + count.toLocaleString() + ')';
+  } catch (e) { /* keep default label */ }
+}
+
 (async function syncRelease() {
+  syncStars();
   try {
     const res = await fetch('https://api.github.com/repos/NiriXD/bleed/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
     if (!res.ok) throw new Error('rate/offline');

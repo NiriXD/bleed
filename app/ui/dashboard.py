@@ -247,6 +247,12 @@ class DashboardPage(ScrollPage):
         self._copy_timer = QTimer(self)
         self._copy_timer.setSingleShot(True)
         self._copy_timer.timeout.connect(self._reset_copy_btn)
+        self._bench_copy_timer = QTimer(self)
+        self._bench_copy_timer.setSingleShot(True)
+        self._bench_copy_timer.timeout.connect(self._reset_bench_copy_btn)
+        self._last_bench: dict | None = None
+        self._prev_bench: dict | None = None
+        self._last_boost_summary: str = ""
         counts = impact_counts()
 
         # ---- header ------------------------------------------------------
@@ -457,7 +463,51 @@ class DashboardPage(ScrollPage):
         self.bench_btn.setMinimumWidth(130)
         self.bench_btn.clicked.connect(self._run_benchmark)
         lab_row.addWidget(self.bench_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        self.copy_bench_btn = QPushButton("Copy Discord Result")
+        self.copy_bench_btn.setProperty("variant", "ghost")
+        self.copy_bench_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.copy_bench_btn.setFixedHeight(34)
+        self.copy_bench_btn.setMinimumWidth(150)
+        self.copy_bench_btn.setToolTip("Copy a plain-text before/after summary for Discord")
+        self.copy_bench_btn.clicked.connect(self._copy_benchmark_result)
+        lab_row.addWidget(self.copy_bench_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         self.layout.addWidget(lab)
+
+        # post-boost summary + star milestone nudge
+        self.boost_summary_card = Panel()
+        bs = QHBoxLayout(self.boost_summary_card)
+        bs.setContentsMargins(16, 10, 16, 10)
+        bs.setSpacing(12)
+        self.boost_summary_label = QLabel("")
+        self.boost_summary_label.setWordWrap(True)
+        self.boost_summary_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        bs.addWidget(self.boost_summary_label, 1)
+        self.copy_boost_btn = QPushButton("Copy Discord Result")
+        self.copy_boost_btn.setProperty("variant", "ghost")
+        self.copy_boost_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.copy_boost_btn.setFixedHeight(30)
+        self.copy_boost_btn.clicked.connect(self._copy_benchmark_result)
+        bs.addWidget(self.copy_boost_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.boost_summary_card.setVisible(False)
+        self.layout.addWidget(self.boost_summary_card)
+
+        star_row = QHBoxLayout()
+        star_row.setContentsMargins(4, 2, 4, 0)
+        star_row.addStretch(1)
+        self.star_milestone_link = QPushButton(
+            "Like the boost? Star NiriXD/bleed on GitHub to help unlock the 50-Star Crosshair Overlay."
+        )
+        self.star_milestone_link.setProperty("variant", "link")
+        self.star_milestone_link.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.star_milestone_link.setStyleSheet(
+            f"color: {theme.TEXT_FAINT}; font-size: 10px; text-align: left; padding: 0; background: transparent; border: none;"
+        )
+        self.star_milestone_link.clicked.connect(
+            lambda: open_url("https://github.com/NiriXD/bleed")
+        )
+        star_row.addWidget(self.star_milestone_link)
+        self.layout.addLayout(star_row)
 
         # ---- presets -----------------------------------------------------
         preset_head = QHBoxLayout()
@@ -776,15 +826,77 @@ class DashboardPage(ScrollPage):
         self.bench_btn.setEnabled(True)
         self.bench_btn.setText("Run benchmark")
         if not result.get("ok"):
-            self.lab_timer.set_value("—")
-            self.lab_frame.set_value("—")
-            self.lab_jitter.set_value("—")
-            self.lab_cpu.set_value("—")
+            self.lab_timer.set_value("N/A")
+            self.lab_frame.set_value("N/A")
+            self.lab_jitter.set_value("N/A")
+            self.lab_cpu.set_value("N/A")
             return
+        if self._last_bench and self._last_bench.get("ok"):
+            self._prev_bench = dict(self._last_bench)
+        self._last_bench = dict(result)
         self.lab_timer.set_value(f"{result['timer_ms']:.1f} ms")
         self.lab_frame.set_value(f"{result['frame_ms']:.1f} ms")
         self.lab_jitter.set_value(f"{result['jitter_ms']:.2f} ms")
         self.lab_cpu.set_value(str(result["cpu_score"]))
+    def _copy_benchmark_result(self) -> None:
+        text = self._build_benchmark_summary()
+        QGuiApplication.clipboard().setText(text)
+        # feedback on whichever button exists
+        sender = self.sender()
+        btn = sender if isinstance(sender, QPushButton) else self.copy_bench_btn
+        try:
+            btn.setText("Copied!")
+        except Exception:
+            pass
+        self._bench_copy_timer.start(1400)
+
+    def _reset_bench_copy_btn(self) -> None:
+        try:
+            self.copy_bench_btn.setText("Copy Discord Result")
+        except Exception:
+            pass
+        try:
+            self.copy_boost_btn.setText("Copy Discord Result")
+        except Exception:
+            pass
+
+    def _build_benchmark_summary(self) -> str:
+        lines = ["Bleed - Latency & Frame Pacing Lab result"]
+        cur = self._last_bench if self._last_bench and self._last_bench.get("ok") else None
+        prev = self._prev_bench if self._prev_bench and self._prev_bench.get("ok") else None
+        if cur and prev:
+            lines.append(f"Timer resolution: {prev['timer_ms']:.2f} ms -> {cur['timer_ms']:.2f} ms")
+            jitter_delta = prev["jitter_ms"] - cur["jitter_ms"]
+            lines.append(
+                f"Frame jitter: {prev['jitter_ms']:.2f} ms -> {cur['jitter_ms']:.2f} ms (improvement {jitter_delta:+.2f} ms)"
+            )
+            lines.append(f"Frame pacing (avg): {prev['frame_ms']:.2f} ms -> {cur['frame_ms']:.2f} ms")
+            lines.append(f"CPU score: {prev['cpu_score']} -> {cur['cpu_score']}")
+        elif cur:
+            lines.append(f"Timer resolution: {cur['timer_ms']:.2f} ms")
+            lines.append(f"Frame jitter: {cur['jitter_ms']:.2f} ms")
+            lines.append(f"Frame pacing (avg): {cur['frame_ms']:.2f} ms (60 Hz target)")
+            lines.append(f"CPU score: {cur['cpu_score']}")
+            lines.append("Tip: run before and after applying tweaks to compare before/after.")
+        else:
+            lines.append("No benchmark run yet. Click Run benchmark in Bleed to capture results.")
+        if self._last_boost_summary:
+            lines.append("")
+            lines.append(f"Boost: {self._last_boost_summary}")
+        lines.append("")
+        lines.append("https://getbleed.surge.sh")
+        return "\n".join(lines)
+
+    def show_boost_summary(self, preset_name: str, applied: int, failed: int, total: int) -> None:
+        status = f"Applied {applied}/{total} tweaks"
+        if failed:
+            status += f" ({failed} failed)"
+        self._last_boost_summary = f"{preset_name}: {status}."
+        try:
+            self.boost_summary_label.setText(f"Boost complete - {self._last_boost_summary}")
+            self.boost_summary_card.setVisible(True)
+        except Exception:
+            pass
 
     # -- update banner ------------------------------------------------------
     def show_update_banner(self, info: dict) -> None:
