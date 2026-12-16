@@ -34,3 +34,6 @@ hwid.cache
 *.swp
 Thumbs.db
 desktop.ini
+
+# Surge deploy artifact
+website/CNAME
