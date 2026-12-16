@@ -69,8 +69,11 @@ def main(argv: list[str]) -> int:
     build_ico(target)
     png = target.with_suffix(".png")
     logo_pixmap(512, 1.0).save(str(png), "PNG")
+    hi_res = target.parent / "bleed_logo_1024.png"
+    logo_pixmap(1024, 1.0).save(str(hi_res), "PNG")
     print(f"icon  -> {target}")
     print(f"image -> {png}")
+    print(f"image -> {hi_res}")
     return 0
 
 

@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Installs build dependencies (PyInstaller) if needed, renders the app icon,
-    then produces dist\Bleed.exe (single file) or dist\Bleed\
+    then produces dist\bleed.exe (single file) or dist\bleed\
     (--OneDir).
 
 .EXAMPLES
@@ -90,16 +90,22 @@ foreach ($dir in @("build", "dist")) {
 $Mode = if ($OneDir) { "--onedir" } else { "--onefile" }
 $WindowMode = if ($Console) { "--console" } else { "--windowed" }
 
+$logoPng = Join-Path $Root "assets\bleed_logo_1024.png"
+$addDataArgs = @("--add-data", "assets\fonts;fonts")
+if (Test-Path $logoPng) {
+    $addDataArgs += @("--add-data", "assets\bleed_logo_1024.png;assets")
+}
+
 $args = @(
     "-m", "PyInstaller",
     "--noconfirm",
     "--clean",
     $Mode,
     $WindowMode,
-    "--name", "Bleed",
+    "--name", "bleed",
     "--version-file", "assets\version_info.txt",
-    "--hidden-import", "PyQt6.QtSvg",
-    "--add-data", "assets\fonts;fonts",
+    "--hidden-import", "PyQt6.QtSvg"
+) + $addDataArgs + @(
     "--exclude-module", "tkinter",
     "--exclude-module", "PyQt6.QtQml",
     "--exclude-module", "PyQt6.QtQuick",
@@ -114,13 +120,17 @@ $args = @(
 $args += $IconArg
 
 Write-Step "Running PyInstaller ($Mode)"
-& $Python @args
-if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE" }
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+& $Python @args 2>&1 | ForEach-Object { Write-Host $_ }
+$pyiExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($pyiExit -ne 0) { throw "PyInstaller failed with exit code $pyiExit" }
 
 # ---------------------------------------------------------------------------
 # 6. Report
 # ---------------------------------------------------------------------------
-$exe = if ($OneDir) { "dist\Bleed\Bleed.exe" } else { "dist\Bleed.exe" }
+$exe = if ($OneDir) { "dist\bleed\bleed.exe" } else { "dist\bleed.exe" }
 Write-Step "Build complete"
 if (Test-Path $exe) {
     $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)

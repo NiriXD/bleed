@@ -13,8 +13,10 @@ from functools import lru_cache
 
 from PyQt6.QtCore import QByteArray, QPointF, QRectF, Qt
 from PyQt6.QtGui import (
+    QBrush,
     QColor,
     QGuiApplication,
+    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
@@ -269,7 +271,7 @@ def logo_pixmap(size: int = 36, dpr: float = 0.0) -> QPixmap:
     s = float(size)
     rect = QRectF(0.5, 0.5, s - 1.0, s - 1.0)
 
-    p.setBrush(QColor("#141418"))
+    p.setBrush(QColor("#09090D"))
     p.setPen(QPen(QColor(255, 255, 255, 26), 1.0))
     p.drawRoundedRect(rect, s * 0.24, s * 0.24)
 
@@ -281,8 +283,21 @@ def logo_pixmap(size: int = 36, dpr: float = 0.0) -> QPixmap:
     drop.cubicTo(12.8 * k, 30.8 * k, 8.6 * k, 28.2 * k, 8.6 * k, 22.9 * k)
     drop.cubicTo(8.6 * k, 18.2 * k, 18.0 * k, 8.6 * k, 18.0 * k, 8.6 * k)
     drop.closeSubpath()
-    p.setBrush(QColor("#E5484D"))
+    grad = QLinearGradient(9.0 * k, 8.0 * k, 27.0 * k, 31.0 * k)
+    grad.setColorAt(0.0, QColor("#FB7185"))
+    grad.setColorAt(0.28, QColor("#E11D48"))
+    grad.setColorAt(1.0, QColor("#881337"))
+    p.setBrush(QBrush(grad))
     p.setPen(Qt.PenStyle.NoPen)
     p.drawPath(drop)
+
+    gloss = QPainterPath()
+    gloss.moveTo(18.0 * k, 10.4 * k)
+    gloss.cubicTo(16.4 * k, 13.4 * k, 13.4 * k, 16.8 * k, 13.4 * k, 20.2 * k)
+    gloss.cubicTo(13.4 * k, 22.2 * k, 14.4 * k, 23.8 * k, 15.6 * k, 24.8 * k)
+    gloss.cubicTo(14.6 * k, 21.0 * k, 17.2 * k, 15.0 * k, 18.0 * k, 10.4 * k)
+    gloss.closeSubpath()
+    p.setBrush(QColor(255, 255, 255, 54))
+    p.drawPath(gloss)
     p.end()
     return px

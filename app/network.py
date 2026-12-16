@@ -78,7 +78,7 @@ def color_for_ms(ms: float | None) -> str:
 
 
 class PingJob(QThread):
-    """One region, three samples → min / avg / jitter."""
+    """One region, three samples set to min / avg / jitter."""
     finished_ping = pyqtSignal(dict)
 
     def __init__(self, region: str, host: str, parent=None):

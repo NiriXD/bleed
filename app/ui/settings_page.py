@@ -43,6 +43,7 @@ class SettingsPage(ScrollPage):
     settings_saved = pyqtSignal(dict)
     reload_requested = pyqtSignal()
     reset_config_requested = pyqtSignal()
+    factory_reset_requested = pyqtSignal()
     open_data_requested = pyqtSignal()
     open_logs_requested = pyqtSignal()
     export_profile_requested = pyqtSignal()
@@ -52,6 +53,11 @@ class SettingsPage(ScrollPage):
         super().__init__(parent, margins=(30, 26, 30, 36))
         self._active = False
         self._hwid = ""
+        self._expiry_at: str | None = None
+        self._countdown_timer = QTimer(self)
+        self._countdown_timer.setInterval(1000)
+        self._countdown_timer.timeout.connect(self._refresh_countdown)
+        self._countdown_timer.start()
 
         title = QLabel("Settings")
         title.setStyleSheet(
@@ -125,6 +131,12 @@ class SettingsPage(ScrollPage):
         hwid_row.addWidget(copy_btn)
         hwid_row.addStretch(1)
         left.addLayout(hwid_row)
+
+        self.countdown_label = QLabel("No active key")
+        self.countdown_label.setStyleSheet(
+            f"color: {theme.WARNING}; font-size: 10px; font-weight: 600;"
+        )
+        left.addWidget(self.countdown_label)
         lp.addLayout(left, 1)
 
         right = QVBoxLayout()
@@ -387,6 +399,12 @@ class SettingsPage(ScrollPage):
         reset_btn.setMinimumHeight(31)
         reset_btn.clicked.connect(self.reset_config_requested.emit)
         buttons.addWidget(reset_btn)
+        factory_btn = QPushButton("Factory reset")
+        factory_btn.setProperty("variant", "danger")
+        factory_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        factory_btn.setMinimumHeight(31)
+        factory_btn.clicked.connect(self.factory_reset_requested.emit)
+        buttons.addWidget(factory_btn)
         dp.addLayout(buttons)
         self.layout.addWidget(data_panel)
 
@@ -439,6 +457,19 @@ class SettingsPage(ScrollPage):
         )
         self.saved_label.setText("")
 
+    def _refresh_countdown(self) -> None:
+        if not self._active or not self._expiry_at:
+            self.countdown_label.setText("No active key")
+            self.countdown_label.setStyleSheet(
+                f"color: {theme.WARNING}; font-size: 10px; font-weight: 600;"
+            )
+            return
+        remaining = format_remaining(self._expiry_at)
+        self.countdown_label.setText(f"Time remaining: {remaining}")
+        self.countdown_label.setStyleSheet(
+            f"color: {theme.SUCCESS}; font-size: 10px; font-weight: 600;"
+        )
+
     def set_blocker_status(self, blocked: bool) -> None:
         self.update_blocker_toggle.switch.set_silent(bool(blocked))
         if blocked:
@@ -453,7 +484,9 @@ class SettingsPage(ScrollPage):
     ) -> None:
         self._active = active
         self._hwid = hwid
+        self._expiry_at = str(payload.get("expires_at", "")) if active and payload else None
         self.hwid_label.setText(hwid)
+        self._refresh_countdown()
         if active and payload:
             self.status_chip.setText("Licence active")
             self.status_chip.setStyleSheet(
@@ -515,9 +548,9 @@ class SettingsPage(ScrollPage):
 
     def _save(self) -> None:
         self.settings_saved.emit(self.build_payload())
-        self.saved_label.setText("Saved ✓")
+        self.saved_label.setText("Saved")
         QTimer.singleShot(
-            2200, lambda: self.saved_label.setText("") if self.saved_label.text() == "Saved ✓" else None
+            2200, lambda: self.saved_label.setText("") if self.saved_label.text() == "Saved" else None
         )
 
     def _copy_hwid(self) -> None:

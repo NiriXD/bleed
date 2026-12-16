@@ -1,6 +1,6 @@
 # UTF-8
 #
-# PyInstaller version resource for Bleed.exe
+# PyInstaller version resource for bleed.exe
 #
 VSVersionInfo(
   ffi=FixedFileInfo(
@@ -20,11 +20,11 @@ VSVersionInfo(
           '040904B0',
           [
             StringStruct('CompanyName', 'Bleed'),
-            StringStruct('FileDescription', 'Bleed — PC & Gaming Optimizer'),
+            StringStruct('FileDescription', 'Bleed - PC & Gaming Optimizer'),
             StringStruct('FileVersion', '1.1.0.0'),
-            StringStruct('InternalName', 'Bleed'),
-            StringStruct('LegalCopyright', 'Copyright © 2026 Bleed'),
-            StringStruct('OriginalFilename', 'Bleed.exe'),
+            StringStruct('InternalName', 'bleed'),
+            StringStruct('LegalCopyright', 'Copyright (c) 2026 Bleed'),
+            StringStruct('OriginalFilename', 'bleed.exe'),
             StringStruct('ProductName', 'Bleed'),
             StringStruct('ProductVersion', '1.1.0.0')
           ]

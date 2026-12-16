@@ -30,6 +30,7 @@ from .config import Config
 from .key_auth import get_hwid
 from .paths import log_path, state_path
 from .tweaks_database import TWEAK_BY_ID, TWEAKS, get_tweak
+from core.tweaks_engine import TransactionJournal
 
 log = logging.getLogger("bleed.executor")
 
@@ -279,6 +280,8 @@ class Executor:
     def __init__(self, config: Config):
         self.config = config
         self.state = StateStore()
+        self.journal = TransactionJournal()
+        self.journal.load()
         self.timer_active = False
         self._timer_actual = 0
         self._busy = threading.Lock()
@@ -322,7 +325,7 @@ class Executor:
         for action in tweak.get("apply", []):
             ok, msg = self._execute(action, out)
             if not ok:
-                out(f"✗ {msg}")
+                out(f"Failed: {msg}")
                 out("Rolling back captured changes…")
                 self._restore_backup(backup, out)
                 return OpResult(
@@ -340,6 +343,7 @@ class Executor:
             self.state.mark_run(tid)
             message = f"{tweak['name']} completed."
         else:
+            self._record_journal(tweak, backup)
             self.state.mark_applied(tid, backup)
             message = f"Applied {tweak['name']}."
         if tweak.get("reboot"):
@@ -399,7 +403,7 @@ class Executor:
                 continue
             ok, msg = self._execute(action, out)
             if not ok:
-                out(f"✗ {msg}")
+                out(f"Failed: {msg}")
                 return OpResult(
                     False,
                     f"Could not fully revert {tweak['name']}: {msg}",
@@ -411,6 +415,10 @@ class Executor:
 
         if not tweak.get("one_shot"):
             self.state.mark_removed(tid)
+            try:
+                self.journal.revert_tweak(tid)
+            except Exception as exc:  # noqa: BLE001
+                out(f"Journal note: {exc}")
         message = f"Reverted {tweak['name']}."
         if not restored and not tweak.get("revert"):
             message = f"{tweak['name']} has no persistent changes to revert."
@@ -448,7 +456,7 @@ class Executor:
                     reboot = reboot or result.needs_reboot
                 else:
                     failed.append(tweak["id"])
-                    emit(f"✗ {result.message}")
+                    emit(f"Failed: {result.message}")
             message = f"{preset_name}: applied {len(applied)} optimisations."
             if failed:
                 message += f" {len(failed)} failed — see the activity log."
@@ -469,6 +477,18 @@ class Executor:
             return OpResult(False, "Administrator rights are required. Restart Bleed as administrator.", code="admin")
         with self._busy:
             applied = self.state.data.get("applied", {})
+            # Replay the mutation journal in reverse order first so every
+            # recorded registry value and service start type returns to its
+            # captured original, even if state.json lost track of a tweak.
+            try:
+                journal_result = self.journal.revert_all()
+                if not journal_result.get("ok"):
+                    for err in journal_result.get("errors", [])[:5]:
+                        emit(f"Journal replay warning: {err}")
+                elif journal_result.get("reverted"):
+                    emit(f"Journal replayed {journal_result['reverted']} mutation(s).")
+            except Exception as exc:  # noqa: BLE001
+                emit(f"Journal replay warning: {exc}")
             ordered = sorted(
                 applied.items(),
                 key=lambda kv: str(kv[1].get("at", "")),
@@ -487,7 +507,7 @@ class Executor:
                     reverted.append(tid)
                 else:
                     failed.append(tid)
-                    emit(f"✗ {result.message}")
+                    emit(f"Failed: {result.message}")
             message = f"Reverted {len(reverted)} optimisations."
             if failed:
                 message += f" {len(failed)} could not be reverted — check the log."
@@ -518,9 +538,9 @@ class Executor:
         if ok:
             restore["last_success"] = datetime.now(timezone.utc).isoformat()
             self.state.save()
-            emit("✓ Restore point created.")
+            emit("Restore point created.")
             return ""
-        emit(f"⚠ Restore point unavailable: {message}")
+        emit(f"Warning: Restore point unavailable: {message}")
         return message
 
     def create_restore_point(self, description: str = "Bleed checkpoint") -> tuple[bool, str]:
@@ -546,6 +566,34 @@ class Executor:
         return False, output or "System Restore is disabled or unavailable."
 
     # -- snapshots ----------------------------------------------------------
+    def _record_journal(self, tweak: dict, backup: dict) -> None:
+        """Append every successful registry/service mutation to the journal."""
+        tid = tweak["id"]
+        try:
+            for action in tweak.get("apply", []):
+                kind = action.get("type")
+                if kind == "reg":
+                    key = f"{action['path']}|{action['name']}"
+                    record = (backup.get("reg") or {}).get(key) or {}
+                    original = record.get("value") if record.get("exists") else None
+                    reg_type = record.get("type") if record.get("exists") else None
+                    path = str(action.get("path", ""))
+                    if "\\" not in path:
+                        continue
+                    hive, subkey = path.split("\\", 1)
+                    target = None if action.get("op") == "del" else action.get("value")
+                    self.journal.record_registry(
+                        hive, subkey, action["name"], original, reg_type, target, tid
+                    )
+                elif kind == "svc":
+                    name = action["name"]
+                    info = (backup.get("svc") or {}).get(name) or {}
+                    if not info.get("exists", True):
+                        continue
+                    self.journal.record_service(name, info.get("start"), action.get("start"), tid)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not append transaction journal for %s: %s", tid, exc)
+
     def _capture_backup(self, tweak: dict, emit: Callable[[str], None]) -> dict:
         backup: dict = {}
         existing = self.state.entry(tweak["id"]).get("backup", {})
@@ -606,7 +654,7 @@ class Executor:
                 self._restore_reg_record(record)
                 restored_any = True
             except Exception as exc:
-                out(f"⚠ Registry restore failed: {exc}")
+                out(f"Warning: Registry restore failed: {exc}")
         for listed in (backup.get("power") or {}).items():
             try:
                 key, values = listed
@@ -614,7 +662,7 @@ class Executor:
                 self._power_set(subgroup, setting, int(values["ac"]), int(values["dc"]))
                 restored_any = True
             except Exception as exc:
-                out(f"⚠ Power setting restore failed: {exc}")
+                out(f"Warning: Power setting restore failed: {exc}")
         if backup.get("power_plan"):
             guid = backup["power_plan"].get("guid")
             if guid:
@@ -626,13 +674,13 @@ class Executor:
                     self._restore_service(name, record)
                     restored_any = True
             except Exception as exc:
-                out(f"⚠ Service restore failed ({name}): {exc}")
+                out(f"Warning: Service restore failed ({name}): {exc}")
         if backup.get("dns"):
             try:
                 self._restore_dns(backup["dns"])
                 restored_any = True
             except Exception as exc:
-                out(f"⚠ DNS restore failed: {exc}")
+                out(f"Warning: DNS restore failed: {exc}")
         return restored_any
 
     def _restore_reg_record(self, record: dict) -> None:
@@ -761,7 +809,7 @@ class Executor:
         if action.get("start_now"):
             run_process(["sc.exe", "start", name], timeout=45)
             out(f"Started {name}.")
-        out(f"Service {name} → {start or 'unchanged'}.")
+        out(f"Service {name} set to {start or 'unchanged'}.")
         return True, ""
 
     def _restore_service(self, name: str, record: dict) -> None:
@@ -950,7 +998,7 @@ class Executor:
         if not is_admin():
             return False, "Administrator rights are required to purge the standby list."
         if not enable_privilege("SeProfileSingleProcessPrivilege"):
-            out("⚠ Could not enable SeProfileSingleProcessPrivilege; trying anyway.")
+            out("Warning: Could not enable SeProfileSingleProcessPrivilege; trying anyway.")
         try:
             ntdll = ctypes.WinDLL("ntdll")
             command = ctypes.c_ulong(4)  # MemoryPurgeStandbyList

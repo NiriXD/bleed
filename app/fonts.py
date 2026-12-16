@@ -1,6 +1,6 @@
 """Bundled Inter faces loaded from the app's own files (no system install).
 
-The OTFs ship inside the executable (assets/fonts → ``_MEIPASS/fonts``) and are
+The OTFs ship inside the executable (assets/fonts set to ``_MEIPASS/fonts``) and are
 registered with Qt's font database at startup. Only the faces the UI actually
 uses are shipped: regular, semibold and bold.
 """

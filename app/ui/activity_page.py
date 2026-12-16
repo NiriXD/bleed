@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QGuiApplication, QIcon
 from PyQt6.QtWidgets import (
+    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -17,19 +19,14 @@ from PyQt6.QtWidgets import (
 )
 
 from .. import theme
+from ..history import relative_time
 from ..tweaks_database import CATEGORY_BY_ID, get_tweak
 from .common import HintBox, Panel, ScrollPage, rgba
 from .icons import icon_for_label
 
 
 def _pretty_time(value: str | None) -> str:
-    if not value:
-        return "never"
-    try:
-        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        return dt.astimezone().strftime("%d %b %Y · %H:%M")
-    except Exception:
-        return str(value)
+    return relative_time(value, empty="Never run")
 
 
 def _impact_color(impact: str) -> str:
@@ -52,9 +49,11 @@ class AppliedRow(QFrame):
         row.setContentsMargins(12, 8, 9, 8)
         row.setSpacing(9)
 
-        dot = QLabel("●")
-        dot.setStyleSheet(f"color: {accent}; font-size: 10px; border: none; background: transparent;")
-        dot.setFixedWidth(11)
+        dot = QLabel()
+        dot.setStyleSheet(
+            f"background: {accent}; border: none; border-radius: 2px;"
+        )
+        dot.setFixedSize(6, 6)
         row.addWidget(dot)
 
         name = QLabel(tweak.get("name", tid))
@@ -255,6 +254,7 @@ class ActivityPage(ScrollPage):
         log_head.addStretch(1)
         for text, slot in (
             ("Copy", self._copy_log),
+            ("Export log", self._export_log),
             ("Clear view", self._clear_log),
             ("Open logs folder", self.open_logs_requested.emit),
             ("Open data folder", self.open_data_requested.emit),
@@ -276,7 +276,7 @@ class ActivityPage(ScrollPage):
 
         self.layout.addWidget(
             HintBox(
-                "Snapshots are stored under %LOCALAPPDATA%\\Bleed\\state.json. "
+                "Snapshots are stored under %APPDATA%\\bleed\\state.json. "
                 "Bleed does not remove your existing System Restore points.",
                 theme.INFO,
                 icon="info",
@@ -346,6 +346,19 @@ class ActivityPage(ScrollPage):
     # -- log helpers ------------------------------------------------------
     def _copy_log(self) -> None:
         QGuiApplication.clipboard().setText(self.log.toPlainText())
+
+    def _export_log(self) -> None:
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export operation log",
+            str(Path.home() / "bleed-activity.log"),
+            "Log files (*.log *.txt);;All files (*.*)",
+        )
+        if path:
+            try:
+                Path(path).write_text(self.log.toPlainText(), encoding="utf-8")
+            except Exception:
+                pass
 
     def _clear_log(self) -> None:
         self.log.clear()

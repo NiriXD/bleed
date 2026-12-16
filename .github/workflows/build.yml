@@ -1,0 +1,66 @@
+name: build-release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+
+      - name: Compile check
+        run: python -m compileall -q app core main.py tools
+
+      - name: Generate icon
+        run: python tools/make_icon.py assets/bleed.ico
+
+      - name: Build standalone executable
+        shell: pwsh
+        run: ./build.ps1 -SkipInstall -Python python
+
+      - name: Normalize executable name
+        shell: pwsh
+        run: |
+          $source = Join-Path (Get-Location) "dist/Bleed.exe"
+          if (-not (Test-Path $source)) {
+            $source = Join-Path (Get-Location) "dist/bleed.exe"
+          }
+          if (-not (Test-Path $source)) { throw "Build output was not found in dist" }
+          $target = Join-Path (Get-Location) "dist/bleed.exe"
+          if ((Split-Path $source -Leaf) -ne "bleed.exe") {
+            Copy-Item -LiteralPath $source -Destination $target -Force
+          }
+          Get-Item $target | Select-Object FullName, Length
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Get-Location) "dist/bleed.exe"
+          if (-not (Test-Path $exe)) { throw "dist/bleed.exe is missing" }
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "Unexpected executable header" }
+          Write-Host "Verified dist/bleed.exe ($([math]::Round($bytes.Length / 1MB, 1)) MB)"
+
+      - name: Attach executable to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/bleed.exe
+          generate_release_notes: true

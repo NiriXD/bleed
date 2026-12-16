@@ -437,7 +437,7 @@ class ActivationOverlay(QWidget):
                 result.plan or "24h",
                 source="api",
             )
-            self.verify_btn.setText("Activated ✓")
+            self.verify_btn.setText("Activated")
             self.verify_btn.setStyleSheet(
                 "QPushButton { background: rgba(79,168,112,0.18); border: 1px solid rgba(79,168,112,0.45);"
                 " border-radius: 9px; color: #B7E8CC; font-size: 13px; font-weight: 600; }"
@@ -457,7 +457,7 @@ class ActivationOverlay(QWidget):
         url = str(self.cfg.get("checkpoint_url", "") or "").strip()
         if not url or "your-checkpoint" in url:
             self._show_error(
-                "Checkpoint URL is not configured. Set 'checkpoint_url' in Settings → Licence & API."
+                "Checkpoint URL is not configured. Set 'checkpoint_url' in Settings, under Licence & API."
             )
             return
         if open_url(url):

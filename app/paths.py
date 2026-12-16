@@ -1,8 +1,9 @@
 """Centralised filesystem locations.
 
-Everything the app writes lives under %LOCALAPPDATA%\\Bleed so the install
-directory can stay read-only (important for Program Files / PyInstaller
-one-file builds). A previous "NovaOptimizer" folder is migrated on first run.
+Runtime data lives under %APPDATA%\\bleed so a read-only install directory
+(Program Files / PyInstaller one-file builds) is never written to. Data from
+older builds stored under %LOCALAPPDATA%\\Bleed or %LOCALAPPDATA%\\NovaOptimizer
+is migrated once, non-destructively, on first run.
 """
 from __future__ import annotations
 
@@ -11,39 +12,63 @@ import shutil
 import sys
 from pathlib import Path
 
-APP_DIR_NAME = "Bleed"
-_LEGACY_DIR_NAME = "NovaOptimizer"
+APP_DIR_NAME = "bleed"
+_LEGACY_LOCAL_NAMES = ("Bleed", "NovaOptimizer")
+_LEGACY_ROAMING_NAMES = ("Bleed", "NovaOptimizer")
 
 
-def _base() -> Path:
+def _roaming_base() -> Path:
+    return Path(os.environ.get("APPDATA") or os.path.expanduser("~"))
+
+
+def _local_base() -> Path:
     return Path(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"))
 
 
-def _migrate_legacy() -> None:
-    """Move an existing NovaOptimizer data folder over once, non-destructively."""
-    legacy = _base() / _LEGACY_DIR_NAME
-    target = _base() / APP_DIR_NAME
-    if not legacy.is_dir() or target.exists():
-        return
-    try:
-        shutil.copytree(legacy, target, dirs_exist_ok=True)
-    except Exception:
+def _migrate_legacy(target: Path) -> None:
+    """Copy a previous data folder into the new location once."""
+    candidates: list[Path] = []
+    local = _local_base()
+    for name in _LEGACY_LOCAL_NAMES:
+        candidates.append(local / name)
+    roaming = _roaming_base()
+    for name in _LEGACY_ROAMING_NAMES:
+        candidates.append(roaming / name)
+    for legacy in candidates:
+        if legacy.resolve() == target.resolve():
+            continue
+        if not legacy.is_dir():
+            continue
         try:
-            target.mkdir(parents=True, exist_ok=True)
+            for entry in legacy.iterdir():
+                dest = target / entry.name
+                if entry.is_dir():
+                    shutil.copytree(entry, dest, dirs_exist_ok=True)
+                elif not dest.exists():
+                    target.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(entry, dest)
+            return
         except Exception:
-            pass
+            continue
 
 
 def data_dir() -> Path:
-    path = _base() / APP_DIR_NAME
+    path = _roaming_base() / APP_DIR_NAME
     if not path.exists():
-        _migrate_legacy()
+        path.mkdir(parents=True, exist_ok=True)
+        _migrate_legacy(path)
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def logs_dir() -> Path:
     path = data_dir() / "logs"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def presets_dir() -> Path:
+    path = data_dir() / "presets"
     path.mkdir(parents=True, exist_ok=True)
     return path
 

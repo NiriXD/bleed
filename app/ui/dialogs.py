@@ -233,7 +233,7 @@ class TweakDetailDialog(GlassDialog):
         self.content.addSpacing(3)
 
         self.content.addWidget(_section_label("Why it helps"))
-        self.content.addWidget(_box("⚡  " + tweak["benefit"], cat.get("color", theme.ACCENT), "0.07"))
+        self.content.addWidget(_box("  " + tweak["benefit"], cat.get("color", theme.ACCENT), "0.07"))
 
         if tweak.get("note"):
             self.content.addWidget(_box("Note: " + tweak["note"], theme.WARNING, "0.06"))
@@ -348,10 +348,13 @@ class PresetDialog(GlassDialog):
             if not t:
                 continue
             row = QHBoxLayout()
-            dot = QLabel("●")
+            dot = QLabel()
             colors = {"high": theme.HIGH, "medium": theme.MEDIUM, "low": theme.LOW}
-            dot.setStyleSheet(f"color: {colors.get(t['impact'], theme.TEXT_DIM)}; font-size: 10px; border: none;")
-            dot.setFixedWidth(12)
+            dot.setStyleSheet(
+                f"background: {colors.get(t['impact'], theme.TEXT_DIM)};"
+                " border-radius: 2px;"
+            )
+            dot.setFixedSize(6, 6)
             row.addWidget(dot)
             label = QLabel(t["name"])
             label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px; border: none;")
@@ -415,7 +418,7 @@ class RevertAllDialog(GlassDialog):
             label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px; border: none;")
             lb.addWidget(label)
         if count > 10:
-            more = QLabel(f"… and {count - 10} more")
+            more = QLabel(f"and {count - 10} more")
             more.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px; border: none;")
             lb.addWidget(more)
         self.content.addWidget(list_box)

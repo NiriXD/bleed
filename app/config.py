@@ -11,16 +11,13 @@ from .paths import config_path
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "api": {
-        # Your verification endpoint. Receives JSON:
-        # {key, hwid, product_id, nonce, timestamp, signature?}
+        # Live verification only. JSON body: {"key": "...", "hwid": "..."}.
         "url": "https://bleed-auth.koki-kn17.workers.dev/v1/verify",
         "method": "POST",
         "product_id": "bleed",
         "api_key": "",
         "hmac_secret": "",
         "timeout": 12,
-        # Accepts local BLEED- keys without a server. Set false in production.
-        "demo_mode": False,
     },
     "checkpoint_url": "https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75",
     "free_tier": True,
@@ -103,8 +100,7 @@ class Config:
 
     @property
     def demo_mode(self) -> bool:
-        # Hard-locked to live verification. Older config files may still carry
-        # an "api.demo_mode" value; it is ignored.
+        # Kept for backwards compatibility with older callers; always off.
         return False
 
     @property

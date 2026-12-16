@@ -1,21 +1,26 @@
 """Frameless custom title bar: minimal logo + app name + version + controls."""
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QMouseEvent
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QLinearGradient, QMouseEvent, QPainter, QPen
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QToolButton, QWidget
 
 from .. import __version__, theme
 from .icons import logo_pixmap
 from .widgets import WindowButton
 
+DISPLAY_VERSION = ".".join(str(__version__).split(".")[:2])
+
 
 class TitleBar(QWidget):
-    def __init__(self, parent=None):
+    elevate_requested = pyqtSignal()
+
+    def __init__(self, parent=None, limited_mode: bool = False):
         super().__init__(parent)
         self.setFixedHeight(56)
         self.setMouseTracking(True)
         self._maximized = False
+        self._limited_mode = bool(limited_mode)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(18, 0, 8, 0)
@@ -45,11 +50,42 @@ class TitleBar(QWidget):
 
         layout.addStretch(1)
 
-        # Minimal top-right: just the version tag. The licence badge lives in
-        # the system strip next to "Run as admin" (single source of truth).
-        version = QLabel(f"v{__version__}")
-        version.setProperty("role", "faint")
-        layout.addWidget(version)
+        self.limited_badge = QToolButton(self)
+        self.limited_badge.setText("Limited Mode \u2014 Click to Run as Admin")
+        self.limited_badge.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.limited_badge.setToolTip("Some system changes require administrator rights.")
+        self.limited_badge.setStyleSheet(
+            "QToolButton {"
+            "  background: rgba(224, 163, 63, 0.16);"
+            "  color: #F4C56A;"
+            "  border: 1px solid rgba(224, 163, 63, 0.35);"
+            "  border-radius: 8px;"
+            "  padding: 4px 10px;"
+            "  font-size: 11px;"
+            "  font-weight: 600;"
+            "}"
+            "QToolButton:hover {"
+            "  background: rgba(224, 163, 63, 0.24);"
+            "  border-color: rgba(224, 163, 63, 0.55);"
+            "}"
+            "QToolButton:focus, QToolButton:focus-visible {"
+            f"  border: 1px solid {theme.ACCENT};"
+            "  outline: 0;"
+            "}"
+        )
+        self.limited_badge.clicked.connect(self.elevate_requested.emit)
+        self.limited_badge.setVisible(self._limited_mode)
+        layout.addWidget(self.limited_badge)
+
+        # Minimal top-right: one version tag and one status pill. The status
+        # defaults to Free Tier and can be switched with set_licensed().
+        self.version_pill = QLabel(f"v{DISPLAY_VERSION}")
+        self.version_pill.setProperty("role", "pill")
+        layout.addWidget(self.version_pill)
+
+        self.status_pill = QLabel("Free Tier")
+        self.status_pill.setProperty("role", "pill")
+        layout.addWidget(self.status_pill)
 
         self.btn_min = WindowButton("minimize", self)
         self.btn_max = WindowButton("maximize", self)
@@ -60,6 +96,14 @@ class TitleBar(QWidget):
         layout.addWidget(self.btn_min)
         layout.addWidget(self.btn_max)
         layout.addWidget(self.btn_close)
+
+    def set_limited_mode(self, limited: bool) -> None:
+        self._limited_mode = bool(limited)
+        self.limited_badge.setVisible(self._limited_mode)
+
+    def set_licensed(self, licensed: bool) -> None:
+        """Update the single status pill between Free Tier and Pro."""
+        self.status_pill.setText("Pro" if licensed else "Free Tier")
 
     def set_maximized(self, maximized: bool) -> None:
         self._maximized = maximized
@@ -90,15 +134,12 @@ class TitleBar(QWidget):
         super().mouseDoubleClickEvent(event)
 
     def paintEvent(self, event):  # noqa: N802
-        from PyQt6.QtGui import QColor, QPainter, QPen
-
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.setPen(QPen(QColor(255, 255, 255, 18), 1))
         p.drawLine(18, self.height() - 1, self.width() - 18, self.height() - 1)
         # subtle gradient sheen at the top
         from PyQt6.QtCore import QRectF
-        from PyQt6.QtGui import QLinearGradient
 
         grad = QLinearGradient(0, 0, 0, self.height())
         grad.setColorAt(0.0, QColor(255, 255, 255, 12))

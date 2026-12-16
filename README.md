@@ -1,59 +1,69 @@
-# Bleed
-<p align="left">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-8B7CFF?style=flat&labelColor=18181B&logo=windows&logoColor=white" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Python-3.10%2B-8B7CFF?style=flat&labelColor=18181B&logo=python&logoColor=white" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/PyQt6-GUI-8B7CFF?style=flat&labelColor=18181B&logo=qt&logoColor=white" alt="PyQt6" />
-  <img src="https://img.shields.io/badge/Tweaks-50%20Reversible-8B7CFF?style=flat&labelColor=18181B" alt="50 Reversible Tweaks" />
-  <a href="https://getbleed.surge.sh"><img src="https://img.shields.io/badge/Website-Live-8B7CFF?style=flat&labelColor=18181B&logo=googlechrome&logoColor=white" alt="Website" /></a>
-  <a href="https://github.com/blob/main/LICENSE"><img src="https://img.shields.io/github/license/NiriXD/bleed?style=flat&labelColor=18181B&color=8B7CFF" alt="MIT License" /></a>
-  <a href="https://github.com/stargazers"><img src="https://img.shields.io/github/stars/NiriXD/bleed?style=flat&labelColor=18181B&color=8B7CFF" alt="GitHub Stars" /></a>
-</p>
+# bleed
 
-A dark, glassmorphic Windows PC & gaming optimizer built with **Python + PyQt6**.
-Bleed ships **50 real, reversible tweaks** across CPU/power, GPU/graphics,
-memory/storage, input latency, networking and debloat — every change is
-snapshotted first, with one-click reverts and System Restore integration.
-
+A dark, glassmorphic Windows PC and gaming optimizer built with **Python + PyQt6**.
+bleed ships **50 real, reversible tweaks** across CPU/power, GPU/graphics,
+memory/storage, input latency, networking and debloat. Every change is snapshotted
+first, with one-click reverts and Windows System Restore integration.
 
 ### Community Star Roadmap
 
 | Stars | Status | Milestone |
 |---:|:---:|---|
-| **50** | `[ In Progress ]` | **Custom Crosshair & Anti-Cheat-Safe FPS Overlay** (`WS_EX_TRANSPARENT`) |
-| **100** | `[ Locked ]` | **Community Config Gallery** (1-click browse & import user `.bleed` presets) |
-| **250** | `[ Locked ]` | **Real-Time DPC Latency & Driver Stutter Monitor** |
-| **500** | `[ Locked ]` | **Automated Per-Game Profile Cloud Sync & Benchmarking** |
+| **50** | `[ In Progress ]` | **Custom Crosshair and Anti-Cheat-Safe FPS Overlay** (`WS_EX_TRANSPARENT`) |
+| **100** | `[ Locked ]` | **Community Config Gallery** (1-click browse and import user `.bleed` presets) |
+| **250** | `[ Locked ]` | **Real-Time DPC Latency and Driver Stutter Monitor** |
+| **500** | `[ Locked ]` | **Automated Per-Game Profile Cloud Sync and Benchmarking** |
 
-*Enjoying bleed? Hit **Star** in the top-right corner to help unlock the next milestone!*
-![Bleed](docs/preview.png)
+*Enjoying bleed? Hit **Star** in the top-right corner of the website or repository to help unlock the next milestone.*
 
-*Dashboard preview — the tweak library is shown in `docs/preview-library.png`.*
+![bleed](docs/preview.png)
+
+*Dashboard preview - the tweak library is shown in `docs/preview-library.png`.*
 
 > **No snake oil.** Every optimization in this app maps to a documented Windows
 > registry value, service, power setting, DNS entry or PowerShell operation.
-> Nothing is hidden behind "magic". If Windows exposes it, Bleed can restore it.
+> Nothing is hidden behind "magic". If Windows exposes it, bleed can restore it.
+
+Live site: [getbleed.surge.sh](https://getbleed.surge.sh/)  
+Source and releases: [github.com/NiriXD/bleed](https://github.com/NiriXD/bleed)
 
 ---
 
 ## Highlights
 
-- **50 tweaks, 6 domains** — FPS & Performance, Graphics & Visuals, Input
-  Latency, Network & Ping, Memory & Storage, Privacy & Debloat.
-- **Reversible by design** — registry values, service start types, DNS servers,
-  power settings and the active power plan are snapshotted *exactly* before
+- **50 tweaks, 6 domains** - CPU and Power, GPU and Graphics, Memory and Storage,
+  Input Latency, Network and Ping, Debloat and Privacy.
+- **Reversible by design** - registry values, service start types, DNS servers,
+  power settings and the active power plan are snapshotted exactly before
   applying. Revert restores the original state, not "Windows defaults".
-- **System Restore safety net** — optionally creates a restore point before the
-  first change (cooldown to avoid spam), plus a **Revert All** button.
-- **Presets** — *Safe Balanced* (29 tweaks) and *Competitive Max FPS* (47).
-- **Real-time hardware HUD** — CPU, RAM, GPU and disk usage in the top bar.
-- **HWID-locked licensing** — keys bind to the machine, cached in a signed
-  `key.dat`, with 24h free keys via a LootLabs checkpoint link.
-- **Free tier** — browse every tweak, run temp cleaning and low-risk actions
-  without a key; high-impact tweaks and presets stay locked.
-- **Native feel** — frameless rounded window, Windows acrylic, animated aurora
-  background, responsive card grid, live search, collapsible sidebar.
-- **Single-file executable** — one `build.ps1` invocation produces
-  `dist\Bleed.exe`.
+- **Transaction journal** - every mutation is recorded in
+  `%APPDATA%\bleed\transaction_log.json` and replayed in reverse order for
+  Revert All and factory reset recovery.
+- **System Restore safety net** - creates a restore point named
+  `bleed_v1.1_snapshot` before the first change (with a cooldown), plus a
+  **Revert All** button.
+- **Presets** - Safe Balanced (29 tweaks), Competitive Max FPS (47) and
+  Safe Quick Boost (26 beginner-safe tweaks).
+- **Live system HUD** - CPU, RAM, GPU, storage and timer resolution in the top bar.
+- **HWID-locked licensing** - keys bind to the machine and are verified live
+  against the Bleed verification service. A licence cache is stored in `key.dat`
+  with HMAC integrity protection, and 24h keys are available through the
+  **Get Free 24h Key** checkpoint link.
+- **Free tier** - browse every tweak, run temp cleaning and low-risk actions
+  without a key; high-impact tweaks and presets unlock with a key.
+- **40+ built-in tools** - server ping matrix, DNS benchmark/switch/restore,
+  network stack flush, launch-option generator, shader and temp size inspector,
+  startup and task auditor, `.bleed` export/import diff, RAM purge, power plan
+  switching, mouse polling tester, timer verifier, audit log export, telemetry
+  service inspector, PCIe MSI inspector, USB suspend checker, preset library,
+  Explorer restart and more.
+- **Discord Rich Presence** - native Windows named-pipe IPC with silent failure
+  and automatic retry. Toggle it in Settings (on by default).
+- **Native feel** - frameless rounded window, Windows acrylic, animated
+  background, responsive card grid, live search highlighting, tray mode,
+  keyboard shortcuts and crisp bundled Inter typography.
+- **Single-file executable** - one `build.ps1` invocation produces
+  `dist\bleed.exe`.
 
 ---
 
@@ -66,17 +76,19 @@ snapshotted first, with one-click reverts and System Restore integration.
 | PyQt6 | 6.5+ |
 | psutil | 5.9+ |
 
-Administrator rights are required for most tweaks (services, registry HKLM,
-power plans, DNS). Bleed prompts via UAC per action; it does **not** force the
-whole UI to run elevated. A handful of tweaks work without elevation:
-shader-cache clean, timer resolution, mouse acceleration, temp clean.
+Administrator rights are recommended for most tweaks (services, HKLM registry,
+power plans, DNS, restore points). The app starts in limited mode without them
+and shows an amber **Limited Mode** badge that can relaunch it with a UAC prompt.
+Shader-cache clean, timer resolution, mouse acceleration and temp clean work
+without elevation.
 
 ---
 
 ## Quick start (from source)
 
 ```powershell
-cd C:\Users\Niri\Desktop\coider\nova_optimizer
+git clone https://github.com/NiriXD/bleed.git
+cd bleed
 
 # 1. (optional) virtual environment
 python -m venv .venv
@@ -89,29 +101,23 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Runtime data lives in `%LOCALAPPDATA%\Bleed`:
+Runtime data lives in `%APPDATA%\bleed` (older builds stored data under
+`%LOCALAPPDATA%\Bleed`; it is migrated automatically on first run):
 
 ```
-config.json      user settings (created on first save)
-state.json       applied tweaks + snapshots used for revert
-key.dat          signed HWID-bound licence cache
-hwid.cache       generated hardware ID
-logs/bleed.log    rotating operation log
+config.json            user settings (created on first save)
+state.json             applied tweaks and snapshots used for revert
+transaction_log.json   ordered mutation journal for reverse replay
+history.json           ISO-timestamped activity history
+key.dat                HWID-bound licence cache
+hwid.cache             generated hardware ID
+presets\               local .bleed preset library
+specs.txt              latest exported This PC summary (--export-specs)
+logs\bleed.log         rotating operation log
 ```
 
-The install directory is never written to, so Bleed works from Program Files or
+The install directory is never written to, so bleed works from Program Files or
 a read-only folder.
-
-### Trying activation without a server
-
-Demo mode accepts any local key beginning with `BLEED-` (12+ characters):
-
-```powershell
-python main.py --demo
-```
-
-Or enable **Demo Mode** under *Settings → Licence & API*. Demo mode is meant
-for UI testing only — turn it off for production.
 
 ---
 
@@ -119,31 +125,43 @@ for UI testing only — turn it off for production.
 
 | Area | What it does |
 |---|---|
-| **Dashboard** | Hero stats, one-click presets, system snapshot, quick maintenance (temp clean), category shortcuts. |
-| **Tweaks** | Full library with search, impact pills (High/Medium/Low), multi-select domain filters, category scope, per-card Apply/Revert and details. |
-| **Activity** | Restore-point status + create button, list of applied tweaks with individual revert, Revert All, operation log with copy/open/log-folder. |
-| **Settings** | Licence status and HWID copy, activate/deactivate, verification server fields, demo toggle, safety toggles, data paths, reset config. |
+| **Dashboard** | Hero stats, one-click presets, Safe Quick Boost banner, This PC snapshot with Copy Specs, quick maintenance, category shortcuts and update notifier. |
+| **Tweaks** | Full library with search highlighting, impact filter pills, counter, category scope, per-card Apply/Revert, risk and reversibility badges, and category Apply/Reset. |
+| **Network** | Live game-server ping matrix, DNS benchmark, DNS switch and DHCP restore, network stack flush and TCP offload/Nagle status. |
+| **Toolkit** | Per-game `.exe` watchlist, launch-option generator, shader and temp size inspector, startup/task auditor, `.bleed` export/import, overlay settings, mouse polling tester and local presets. |
+| **Activity** | Restore-point status and create button, applied tweaks with individual revert, Revert All, relative timestamps, system diagnostics, registry diff inspector, audit log export, RAM purge and timer verifier. |
+| **Settings** | Licence status, HWID copy and countdown, activate/deactivate, verification and checkpoint fields, Discord Rich Presence toggle, game boost watchlist, update blocker, overlay, data folder copy, reset config and factory reset. |
 
-Cards show an impact badge, category tag, plain-English explanation and the
-expected benefit (FPS / latency / responsiveness). **High-impact** cards and
-presets require a licence; free mode still lets you read every card and run
-low-risk ones.
+Cards show an impact badge, category tag, plain-English explanation, expected
+benefit, risk level and reversibility. High-impact cards and presets require a
+key; free mode still lets you read every card and run low-risk ones.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+1` .. `Ctrl+6` | Switch between Dashboard, Tweaks, Network, Toolkit, Activity and Settings |
+| `Ctrl+K` / `Ctrl+F` | Focus the search field |
+| `Ctrl+B` | Toggle the sidebar |
+| `F5` | Refresh system state |
+| `Esc` | Clear search or close overlays |
 
 ### One-shot actions
 
 Some entries are actions, not toggles: shader cache clean, standby list purge,
-SSD TRIM, network reset and temp clean show **Run** instead of a switch.
+SSD TRIM, network reset, network stack flush and temp clean show **Run** instead
+of a switch.
 
 ### Safety model
 
-1. On the first change (per cooldown window) Bleed asks Windows to create a
-   restore point named `Bleed — <timestamp>`.
-2. Before each action the executor records the exact prior state in
-   `state.json`.
-3. **Revert** restores that snapshot; **Revert All** walks every applied tweak
-   in reverse order.
+1. Before the first change (per cooldown window) bleed creates a Windows restore
+   point named `bleed_v1.1_snapshot`.
+2. Before each action the executor records the exact prior state in `state.json`
+   and the mutation journal.
+3. **Revert** restores that snapshot; **Revert All** and factory reset replay the
+   journal in reverse order.
 4. Reboot-required tweaks are flagged on the card and in the result toast.
-5. The 0.5 ms timer-resolution tweak is only held while Bleed runs and is
+5. The 0.5 ms timer-resolution tweak is only held while bleed runs and is
    released automatically on exit.
 
 If a revert ever fails (for example a Windows update removed a service), the
@@ -151,129 +169,119 @@ log contains the exact command and error, and the System Restore point remains
 available.
 
 > **Recommendation:** create a restore point from *Activity* before your first
-> large preset, especially on laptops where power/thermal behavior matters.
+> large preset, especially on laptops where power and thermal behavior matter.
 
 ---
 
 ## Project layout
 
 ```
-nova_optimizer/
-├── main.py                  # entry point, DPI, theme, CLI flags
+bleed/
+├── main.py                    # entry point: DPI, mutex, elevation, CLI flags
+├── core/
+│   ├── constants.py           # versions, URLs, palette, thread names
+│   ├── win32.py               # DPI, mutex, UAC, registry, timer, restore helpers
+│   ├── workers.py             # WorkerRegistry + safe slot invocation
+│   ├── hardware.py            # CPU/GPU/RAM/OS/storage snapshot probe
+│   ├── tweaks_engine.py       # transaction journal and restore-point helpers
+│   ├── features.py            # ping/DNS/power/service/startup/mouse probes
+│   └── discord_rpc.py         # core facade for Discord Rich Presence
 ├── app/
-│   ├── __init__.py          # app name/version
-│   ├── config.py            # defaults, deep-merge JSON config
-│   ├── paths.py             # %LOCALAPPDATA% locations, frozen-aware
-│   ├── theme.py             # palette + global QSS
-│   ├── tweaks_database.py   # 50 tweaks, categories, presets, helpers
-│   ├── system_executor.py   # apply/revert engine, snapshots, QThread jobs
-│   ├── detector.py          # reads current system state per tweak
-│   ├── monitor.py           # CPU/RAM/disk/GPU samplers
-│   ├── key_auth.py          # HWID, REST verification, signed key.dat
-│   └── ui/
-│       ├── main_window.py   # frameless shell, navigation, job orchestration
-│       ├── dashboard.py     # hero, presets, snapshot, categories
-│       ├── tweaks_page.py   # library, filters, responsive grid
-│       ├── tweak_card.py    # card rendering + animations
-│       ├── activity_page.py # restore points, applied list, log
-│       ├── settings_page.py # licence/server/safety settings
-│       ├── key_dialog.py    # activation overlay (async verify)
-│       ├── dialogs.py       # glass dialogs, progress panel
-│       ├── common.py        # shared scroll page, tiles, rows
-│       ├── effects.py       # acrylic, rounded window, elevation, URLs
-│       ├── icons.py         # inline-SVG vector icon set + logo
-│       └── ...              # sidebar, titlebar, statusbar, widgets
+│   ├── __init__.py            # app name and version
+│   ├── config.py              # defaults, deep-merge JSON config
+│   ├── paths.py               # %APPDATA%\bleed locations, frozen-aware
+│   ├── theme.py               # palette, font stack, global QSS
+│   ├── history.py             # ISO activity history + relative time labels
+│   ├── tweaks_database.py     # 50 tweaks, categories, presets
+│   ├── system_executor.py     # apply/revert engine, snapshots, worker jobs
+│   ├── detector.py            # current system state per tweak
+│   ├── monitor.py             # CPU/RAM/disk/GPU/timer samplers
+│   ├── key_auth.py            # HWID, live REST verification, licence cache
+│   ├── discord_rpc.py         # named-pipe Discord IPC client
+│   ├── updater.py             # GitHub release notifier
+│   ├── network.py             # ping matrix and DNS benchmark data
+│   ├── shaders.py             # shader cache inspector
+│   ├── startup.py             # startup/task auditor
+│   ├── launchopts.py          # launch-option generator
+│   ├── profiles.py            # .bleed export/import
+│   ├── overlay.py             # click-through crosshair/FPS overlay
+│   ├── gameboost.py           # per-game watchlist boost
+│   ├── benchmark.py           # in-process latency/frame benchmark
+│   └── ui/                    # frameless shell, pages, cards, dialogs
+├── website/
+│   ├── index.html             # live site at getbleed.surge.sh
+│   └── run.ps1                # one-line quick launcher
 ├── tools/
-│   ├── mock_auth_server.py  # local licence server for testing
-│   ├── make_icon.py         # renders assets/bleed.ico + PNG
-│   ├── smoke_test.py        # offscreen UI smoke test
-│   └── screenshot_real.py   # native-platform screenshots
-├── assets/version_info.txt  # Windows exe metadata
-├── config.example.json      # reference configuration
+│   ├── make_icon.py           # renders assets/bleed.ico + bleed_logo_1024.png
+│   ├── verify_ui.py           # offscreen structural UI checks
+│   ├── smoke_test.py          # offscreen page screenshots
+│   └── screenshot_real.py     # native-platform screenshots
+├── assets/
+│   ├── version_info.txt       # Windows exe metadata
+│   ├── bleed.ico
+│   ├── bleed.png
+│   └── bleed_logo_1024.png
+├── .github/workflows/build.yml  # tag-triggered Windows build and release upload
+├── Bleed.spec                 # PyInstaller spec (bleed.exe)
+├── config.example.json
 ├── requirements.txt
 ├── requirements-dev.txt
-└── build.ps1                # PyInstaller one-file/one-dir build
+└── build.ps1                  # PyInstaller one-file/one-dir build
 ```
 
 ---
 
-## Licensing & activation
+## Licensing and activation
 
 ### How a key is validated
 
-1. Bleed computes a stable HWID from BIOS UUID, baseboard serial, CPU identity,
+1. bleed computes a stable HWID from BIOS UUID, baseboard serial, CPU identity,
    Windows MachineGuid, system-volume serial and hostname (SHA-256, formatted
    `BLEED-XXXX-XXXX-XXXX`).
-2. The key is normalised (whitespace removed, uppercased) and POSTed to your
+2. The key is normalised (whitespace removed, uppercased) and POSTed to the live
    verification endpoint together with the HWID.
-3. On success the expiry is stored in `key.dat`, signed with a key derived from
-   the local HWID. Copying `key.dat` to another PC invalidates it.
-4. At launch the cache is checked offline: signature, expiry, clock rollback,
-   and HWID binding. A server re-check happens in the background.
-5. Invalid / expired / already-used / HWID-mismatch / rate-limit / offline
+3. The app unlocks **only** when the server responds with `"valid": true`.
+4. On success the expiry is stored in `key.dat`, protected with an HMAC derived
+   from the local HWID. Copying `key.dat` to another PC invalidates it.
+5. At launch the cache is checked locally: integrity, expiry, clock rollback and
+   HWID binding. A server re-check happens in the background.
+6. Invalid, expired, already-used, HWID-mismatch, rate-limit, server and network
    failures each surface a distinct message.
 
 ### Request contract
 
 ```http
-POST https://your-server.example/v1/verify
+POST https://bleed-auth.koki-kn17.workers.dev/v1/verify
 Content-Type: application/json
 Accept: application/json
-X-Product: bleed
-X-HWID: BLEED-0344-497D-3528
-X-API-Key: <optional>
-Authorization: Bearer <optional>
-X-Signature: <optional hex HMAC-SHA256 of the raw body>
+User-Agent: Bleed/1.1
 
-{
-  "key": "BLEED-TEST-24H",
-  "hwid": "BLEED-0344-497D-3528",
-  "product_id": "bleed",
-  "product": "bleed",
-  "nonce": "9f3c…",
-  "timestamp": "2026-12-12T10:00:00+00:00"
-}
+{"key":"BLEED-XXXX-XXXX-XXXX","hwid":"BLEED-0344-497D-3528"}
 ```
 
-Bleed accepts several response dialects, so most panels work unchanged
-(**Panda Auth**, **Keyrblx**, custom REST):
+Successful response:
 
 ```json
-{ "valid": true, "plan": "24h", "expires_at": "2026-12-13T10:00:00Z" }
-{ "success": true, "expires_in": 86400 }
-{ "status": "active", "data": { "expiry": 1799999999 } }
+{ "valid": true, "plan": "24h", "expires_at": "2026-12-17T10:00:00Z" }
 ```
 
-- Valid flags: `valid`, `success`, `ok`, or `status` in
-  `success|active|valid|ok`.
-- Expiry keys: `expires_at`, `expiresAt`, `expiry`, `expires`, `expiration`
-  (ISO-8601 or Unix timestamp), or `expires_in`/`duration` in seconds.
-- If the server only returns "valid", Bleed grants the standard 24-hour window.
-- Error text is inspected for `hwid|device|machine`, `expire|duration`,
-  `used|already|redeem`, `invalid|not found` to produce friendly messages.
-- `401`/`403`/`404` and `valid:false` are treated as rejection; `429` means
-  rate-limited; `5xx` means temporarily unavailable.
+Rejected response (for example `401`):
 
-### Local mock server
-
-```powershell
-python tools/mock_auth_server.py
-# endpoint : http://127.0.0.1:8765/v1/verify
-# keys     : BLEED-TEST-24H (24h), BLEED-WEEK-7D (7d)
+```json
+{ "valid": false, "error": "Invalid or expired key" }
 ```
 
-Then set *Settings → Licence & API → Verification URL* to that endpoint and
-activate with `BLEED-TEST-24H`. Options:
+Optional response fields:
 
-```powershell
-python tools/mock_auth_server.py --api-key dev-secret --hmac-secret dev-hmac
-python tools/mock_auth_server.py --accept-any
-```
+- Expiry: `expires_at`, `expiresAt`, `expiry`, `expires` or `expiration`
+  (ISO-8601 or Unix timestamp), or `expires_in` / `expiresIn` / `duration` in
+  seconds. If only `"valid": true` is returned, bleed grants a 24-hour window.
+- Plan label: `plan`, `tier` or `type` (defaults to `24h`).
+- Error text: inspected for `hwid`/`device`/`machine`, `expire`/`duration`,
+  `used`/`already`/`redeem` and `invalid`/`not found` to produce friendly
+  messages. `429` means rate-limited; `5xx` means temporarily unavailable.
 
-The mock binds the first HWID that redeems each key and returns
-`hwid_mismatch` afterwards, so you can test the locked-key error path.
-
-### Free 24h keys (LootLabs)
+### Free 24h keys (checkpoint)
 
 The activation screen's **Get Free 24h Key** button opens
 `config.checkpoint_url` in the default browser. Set it to your LootLabs V2
@@ -284,73 +292,105 @@ the ad gate before the key is revealed:
 { "checkpoint_url": "https://lootlabs.gg/your-checkpoint?src=bleed" }
 ```
 
-After the checkpoint, the user copies the key and uses **Paste & Verify Key**.
-Keys generated by your panel should be short-lived (24h) and bound on first
+After the checkpoint, the user copies the key and uses **Paste and Verify Key**.
+Keys generated by the panel should be short-lived (24h) and bound on first
 verification.
-
-> The checkpoint must be configured by you; the shipped placeholder is
-> rejected with a clear message instead of opening a broken link.
 
 ---
 
 ## Configuration
 
-`%LOCALAPPDATA%\Bleed\config.json` (see `config.example.json`):
+`%APPDATA%\bleed\config.json` (see `config.example.json`):
 
 | Key | Default | Meaning |
 |---|---|---|
-| `api.url` | `https://api.example.com/v1/verify` | Verification endpoint |
+| `api.url` | `https://bleed-auth.koki-kn17.workers.dev/v1/verify` | Live verification endpoint |
 | `api.method` | `POST` | HTTP method |
-| `api.product_id` | `bleed` | Product identifier sent to server |
-| `api.api_key` | `""` | Sent as `X-API-Key` + Bearer token |
-| `api.hmac_secret` | `""` | Enables `X-Signature` body HMAC |
+| `api.product_id` | `bleed` | Product identifier |
+| `api.api_key` | `""` | Optional `X-API-Key` header |
+| `api.hmac_secret` | `""` | Optional `X-Signature` body HMAC |
 | `api.timeout` | `12` | Request timeout (seconds) |
-| `api.demo_mode` | `false` | Accept local `BLEED-…` keys |
 | `checkpoint_url` | placeholder | LootLabs checkpoint link |
 | `free_tier` | `true` | Allow free-mode exploration |
 | `auto_restore_point` | `true` | Create a restore point before changes |
-| `restore_point_cooldown_minutes` | `30` | Minimum gap between auto restore points |
-| `acrylic` | `true` | Native acrylic when available |
-| `accent` | `#8B7CFF` | Accent colour |
+| `restore_point_cooldown_minutes` | `30` | Minimum gap between automatic restore points |
+| `acrylic` | `false` | Native acrylic when available |
+| `accent` | `#E5484D` | Accent colour (palette uses crimson `#E11D48`) |
+| `discord_rpc` | `true` | Discord Rich Presence toggle |
+| `updater.repo` | `NiriXD/bleed` | GitHub repository for release checks |
+| `game_profiles` | watchlist | Per-game `.exe` auto-boost settings |
+| `overlay` | `false` | Click-through crosshair/FPS overlay |
 
 The Settings page edits these fields with immediate effect. **Reset config**
-restores defaults (it does not delete `key.dat`, tweak state, or logs).
+restores defaults (it does not delete `key.dat`, tweak state or logs).
+**Factory reset** clears configuration, snapshots, history, transaction journal
+and licence cache.
 
 ---
 
 ## Command-line options
 
 ```
-python main.py [--no-detect] [--no-monitor] [--no-gate] [--demo]
-               [--minimized] [--reset-config] [--make-icon PATH]
+python main.py [--no-detect] [--no-monitor] [--no-gate] [--minimized]
+               [--reset-config] [--make-icon PATH] [--tray] [--elevate]
+               [--silent-boost] [--revert-all] [--export-specs]
 ```
 
 | Flag | Effect |
 |---|---|
 | `--no-detect` | Skip the startup system scan |
-| `--no-monitor` | Don't start live CPU/RAM/GPU meters |
-| `--no-gate` | Don't show the activation overlay at launch |
-| `--demo` | Force demo key verification |
-| `--minimized` | Start minimized |
+| `--no-monitor` | Do not start live CPU/RAM/GPU meters |
+| `--no-gate` | Do not show the activation overlay at launch |
+| `--minimized` | Start minimized to the taskbar |
+| `--tray` | Start minimized to the system tray |
 | `--reset-config` | Rewrite config with defaults before launch |
 | `--make-icon PATH` | Render a PNG logo and exit |
+| `--elevate` | Relaunch the app elevated and exit |
+| `--silent-boost` | Apply the beginner preset without launching the GUI |
+| `--revert-all` | Revert all applied tweaks without launching the GUI |
+| `--export-specs` | Print This PC specs and write `specs.txt`, then exit |
 
-Handy for QA: `python main.py --no-detect --no-monitor --demo --no-gate`.
+Example for QA:
+
+```powershell
+python main.py --no-detect --no-monitor --no-gate
+```
+
+---
+
+## Discord Rich Presence
+
+The app connects to the local Discord client over the native Windows named-pipe
+IPC protocol (`\\.\pipe\discord-ipc-*`) with no extra dependencies.
+
+- App ID: `1582415427181486112`
+- Large image key: `bleed_logo`
+- Details: `strip the bloat. bleed every frame.`
+- Idle state: `Idle · 12/50 tweaks active`
+- Benchmark state: `Testing Latency & Frame Pacing`
+- Boost state: `Boosting <GameName>`
+- Hover text: `bleed v1.1 · Windows Optimizer`
+- Buttons: `Download bleed` (live site) and `GitHub Source` (github.com)
+
+If Discord is closed or the pipe is unavailable the client fails silently and
+retries about every 30 seconds. The Settings toggle is on by default. The
+`bleed_logo` image key must exist as an uploaded art asset in the Discord
+application for the large image to render.
 
 ---
 
 ## Building a standalone executable
 
 ```powershell
-cd C:\Users\Niri\Desktop\coider\nova_optimizer
 .\build.ps1
 ```
 
 The script installs `requirements-dev.txt` if needed, renders
-`assets/bleed.ico`, cleans old output and runs PyInstaller:
+`assets/bleed.ico` and `assets/bleed_logo_1024.png`, cleans old output and runs
+PyInstaller:
 
 ```
-dist\Bleed.exe      # one-file GUI build
+dist\bleed.exe      # one-file GUI build
 ```
 
 Options:
@@ -358,36 +398,39 @@ Options:
 ```powershell
 .\build.ps1 -OneDir                  # folder build (faster startup)
 .\build.ps1 -NoIcon                  # skip icon generation
-.\build.ps1 -SkipInstall             # don't touch pip
+.\build.ps1 -SkipInstall             # do not touch pip
 .\build.ps1 -Python C:\Python315\python.exe
 .\build.ps1 -Console                 # keep a console for debugging
 ```
 
 Notes:
 
-- Bundled PyQt6 adds roughly 35–55 MB; one-file builds extract to `%TEMP%` at
+- Bundled PyQt6 adds roughly 35-55 MB; one-file builds extract to `%TEMP%` at
   first launch.
-- The executable still requires Administrator approval for elevated tweaks.
-- Unsigned executables may trigger SmartScreen. Sign with your own code-signing
-  certificate for distribution.
-- To make the app always run elevated, add `--uac-admin` to the PyInstaller
-  arguments in `build.ps1` (not recommended; it breaks non-admin temp clean).
+- The executable still requests Administrator approval for elevated tweaks.
+- Tags matching `v*` trigger `.github/workflows/build.yml`, which builds
+  `bleed.exe` on `windows-latest` and attaches it to the GitHub release.
+- The website download button and quick launcher resolve the latest release
+  asset named `bleed.exe`.
 
 ---
 
 ## Verifying the UI without launching
 
 ```powershell
-# offscreen structural smoke test (saves screenshots/)
+# offscreen structural checks
 $env:QT_QPA_PLATFORM = "offscreen"
+python tools/verify_ui.py
+
+# offscreen smoke test (saves screenshots at 1366x768 and 125% DPI logical size)
 python tools/smoke_test.py
 
-# native-platform screenshots (uses real fonts/metrics)
+# native-platform screenshots (uses real fonts and metrics)
 python tools/screenshot_real.py
 ```
 
-Both scripts isolate runtime data in a temporary `LOCALAPPDATA`, so they never
-touch your real configuration or key cache.
+The scripts isolate runtime data in temporary `LOCALAPPDATA` / `APPDATA`
+folders, so they never touch your real configuration or key cache.
 
 ---
 
@@ -396,14 +439,14 @@ touch your real configuration or key cache.
 | Symptom | Fix |
 |---|---|
 | "This key is locked to a different PC" | HWID changed (motherboard/BIOS/volume). Ask your panel for a HWID reset. |
-| "No verification server is configured" | Set `api.url` in Settings or enable Demo Mode. |
+| "No verification server is configured" | Set `api.url` in Settings to the live verification endpoint. |
 | High-impact cards show a lock | Activate a key; free mode intentionally gates high-impact tweaks and presets. |
-| Restore point creation fails | System Protection may be disabled. Enable it in *System Properties → System Protection*, then retry. Tweak application still proceeds with per-tweak snapshots. |
-| A tweak says "Requires Administrator" | Accept the UAC prompt; Bleed relaunches that operation elevated. |
-| Acrylic looks flat | GPU/driver or transparency settings disabled it; Bleed falls back to the painted gradient. Toggle `acrylic` in Settings. |
+| Restore point creation fails | System Protection may be disabled. Enable it in *System Properties -> System Protection*, then retry. Tweak application still proceeds with per-tweak snapshots. |
+| A tweak says "Requires Administrator" | Accept the UAC prompt, or use the Limited Mode badge to relaunch bleed as admin. |
+| Acrylic looks flat | GPU/driver or transparency settings disabled it; bleed falls back to the painted gradient. Toggle `acrylic` in Settings. |
 | Blank window on a VM | Ensure 3D acceleration is enabled; try `--no-monitor`. |
-| Antivirus flags the exe | PyInstaller one-file stubs are commonly heuristically flagged. Whitelist or use `--onedir`. |
-| Logs | `%LOCALAPPDATA%\Bleed\logs\bleed.log` |
+| Antivirus flags the exe | PyInstaller one-file stubs are commonly heuristically flagged. Whitelist the file or use `--onedir`. |
+| Logs | `%APPDATA%\bleed\logs\bleed.log` |
 
 ---
 
@@ -423,16 +466,16 @@ Tweaks live in `app/tweaks_database.py`. Each entry is pure data:
     "admin": True,
     "reboot": False,
     "one_shot": False,
-    "apply":  [{"type": "reg", "path": r"HKLM\…", "name": "X", "value": 1}],
-    "revert": [{"type": "reg", "path": r"HKLM\…", "name": "X", "value": 0}],
-    "detect": {"type": "reg", "path": r"HKLM\…", "name": "X", "equals": 1},
+    "apply":  [{"type": "reg", "path": r"HKLM\...", "name": "X", "value": 1}],
+    "revert": [{"type": "reg", "path": r"HKLM\...", "name": "X", "value": 0}],
+    "detect": {"type": "reg", "path": r"HKLM\...", "name": "X", "equals": 1},
 }
 ```
 
 Supported action types: `reg`, `svc`, `power`, `power_plan`, `dns`,
 `dns_restore`, `ps`, `cmd`, `py`, `timer`. The executor snapshots prior state
 for reversible types and logs every command. Avoid adding tweaks without a
-tested revert path — the UI advertises reversibility.
+tested revert path - the UI advertises reversibility.
 
 To add a preset, extend `PRESETS` with `name`, `description`, `ids` and ensure
 every ID exists (the smoke test validates this).
@@ -441,13 +484,11 @@ every ID exists (the smoke test validates this).
 
 ## Disclaimer
 
-```diff
-- Bleed modifies Windows services, the registry, power plans and network
-- settings. It is built to be reversible and to snapshot prior state, but you use
-- it at your own risk. Some "gaming optimizations" produce workload-dependent
-- gains; benchmark claims vary by hardware and game. Creating a System Restore
-- point before large changes is **strongly recommended**. **Not** affiliated with
-- Microsoft, NVIDIA, AMD or Intel.
-```
+bleed modifies Windows services, the registry, power plans and network settings.
+It is built to be reversible and to snapshot prior state, but you use it at your
+own risk. Some gaming optimizations produce workload-dependent gains; benchmark
+claims vary by hardware and game. Creating a System Restore point before large
+changes is strongly recommended. Not affiliated with Microsoft, NVIDIA, AMD or
+Intel.
 
-Licensed under the MIT License — see [LICENSE](LICENSE). **Not** affiliated with Microsoft, NVIDIA, AMD or Intel.
+Licensed under the MIT License - see [LICENSE](LICENSE).

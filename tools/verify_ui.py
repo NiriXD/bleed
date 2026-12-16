@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 TMP = Path(tempfile.mkdtemp(prefix="bleed-verify-"))
 os.environ["LOCALAPPDATA"] = str(TMP)
+os.environ["APPDATA"] = str(TMP)
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtCore import QEvent, QPoint, Qt  # noqa: E402

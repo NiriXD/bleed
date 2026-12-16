@@ -9,23 +9,39 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QGuiApplication, QIcon, QKeySequence, QShortcut
+from PyQt6.QtCore import QEvent, QPropertyAnimation, QSize, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import (
+    QGuiApplication,
+    QIcon,
+    QKeySequence,
+    QShortcut,
+)
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QStackedWidget,
+    QSystemTrayIcon,
     QVBoxLayout,
     QWidget,
 )
+try:
+    from PyQt6 import sip
+except ImportError:  # pragma: no cover - PyQt6.sip fallback
+    from PyQt6 import sip  # type: ignore[no-redef]
 
-from .. import APP_NAME, __version__, theme
+from core.constants import APP_VERSION
+from core.workers import WorkerRegistry, safe_call
+from core.win32 import is_admin, relaunch_as_admin
+from .. import APP_NAME, theme
 from ..config import DEFAULT_CONFIG, Config
 from ..detector import detect_tweak
 from ..discord_rpc import DETAILS_LINE, DiscordRPC
+from ..history import record as record_history
 from ..gameboost import GameBoostManager
 from ..key_auth import (
     KeyCache,
@@ -33,6 +49,7 @@ from ..key_auth import (
     get_hwid,
     time_remaining,
 )
+from ..monitor import SystemMonitor
 from ..overlay import FpsOverlay
 from ..paths import data_dir, logs_dir
 from ..profiles import build_profile, load_profile, parse_profile, save_profile
@@ -45,7 +62,6 @@ from ..system_executor import (
     RestorePointJob,
     RevertAllJob,
     TweakJob,
-    is_admin,
     setup_logging,
 )
 from ..tweaks_database import CATEGORY_BY_ID, PRESETS, TWEAK_BY_ID, TWEAKS, get_tweak
@@ -66,8 +82,8 @@ from .effects import (
     enable_acrylic,
     open_folder,
     prefer_dark_titlebar,
-    relaunch_as_admin,
 )
+from .diagnostics import DiagnosticsPanel
 from .icons import logo_pixmap
 from ..launchopts import detect_specs
 from .game_toolkit import GameToolkitPage
@@ -75,7 +91,6 @@ from .key_dialog import ActivationOverlay
 from .network_lab import NetworkLabPage
 from .settings_page import SettingsPage
 from .sidebar import Sidebar
-from .statusbar import SystemBar
 from .titlebar import TitleBar
 from .tweaks_page import TweaksPage
 from .widgets import Toast
@@ -83,7 +98,7 @@ from .widgets import Toast
 log = logging.getLogger("bleed.window")
 
 # Maintenance actions shown on the dashboard "Quick maintenance" card; the
-# latest of their last-run timestamps drives the "Last run · …" label.
+# latest of their last-run timestamps drives the "Last run · ..." label.
 MAINTENANCE_IDS = ("temp_clean", "shader_cache_clean", "standby_purge")
 
 
@@ -114,6 +129,38 @@ class DetectionJob(QThread):
         self.finished_detection.emit(results)
 
 
+class RevertListJob(QThread):
+    log_line = pyqtSignal(str)
+    finished_result = pyqtSignal(object)
+
+    def __init__(self, executor, ids: list[str], parent=None):
+        super().__init__(parent)
+        self.executor = executor
+        self.ids = ids
+
+    def run(self) -> None:
+        reverted: list[str] = []
+        failed: list[str] = []
+        for tid in reversed(list(self.ids)):
+            if self.isInterruptionRequested():
+                break
+            tweak = get_tweak(tid)
+            if not tweak or not self.executor.state.is_applied(tid):
+                continue
+            try:
+                result = self.executor.revert_tweak(tweak, self.log_line.emit)
+                (reverted if result.ok else failed).append(tid)
+            except Exception as exc:  # noqa: BLE001
+                failed.append(tid)
+                self.log_line.emit(f"Could not revert {tid}: {exc}")
+        message = f"Reverted {len(reverted)} tweak(s)."
+        if failed:
+            message += f" {len(failed)} failed."
+        self.finished_result.emit(
+            OpResult(not bool(failed), message, applied=reverted, failed=failed)
+        )
+
+
 class MainWindow(QWidget):
     def __init__(
         self,
@@ -121,12 +168,25 @@ class MainWindow(QWidget):
         detect: bool = True,
         start_monitor: bool = True,
         show_gate: bool = True,
+        limited_mode: bool = False,
+        tray_mode: bool = True,
+        start_minimized: bool = False,
     ):
         super().__init__()
         self.cfg = cfg
         self._detect_enabled = detect
         self._start_monitor = start_monitor
         self._show_gate = show_gate
+        self._limited_mode = bool(limited_mode)
+        self._tray_mode = bool(tray_mode)
+        self._start_minimized = bool(start_minimized)
+        self._force_quit = False
+        self._minimized_once = False
+        self.worker_registry = WorkerRegistry()
+        self.monitor = SystemMonitor(self)
+        self.tray_icon: QSystemTrayIcon | None = None
+        self._page_effect: QGraphicsOpacityEffect | None = None
+        self._page_anim: QPropertyAnimation | None = None
         self._monitor_started = False
         self._gate_scheduled = False
         self._detection_started = False
@@ -157,20 +217,22 @@ class MainWindow(QWidget):
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(QIcon(logo_pixmap(64)))
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
-        self.setMinimumSize(1080, 720)
+        # Fit a 1366x768 desktop at 100% and 125% DPI with no horizontal bar.
+        self.setMinimumSize(1000, 560)
         screen = QGuiApplication.primaryScreen()
         available = screen.availableGeometry() if screen is not None else None
         if available is not None:
-            width = min(1380, max(1080, int(available.width() * 0.94)))
-            height = min(880, max(720, int(available.height() * 0.92)))
+            width = min(1320, max(1000, available.width() - 32))
+            height = min(704, max(560, available.height() - 28))
             self.resize(width, height)
             self.move(available.center() - self.rect().center())
         else:
-            self.resize(1380, 880)
+            self.resize(1320, 704)
 
         self._build_ui()
         self._wire()
         self._install_shortcuts()
+        self._init_tray()
 
         self._refresh_license_ui()
         self._refresh_applied_views()
@@ -182,7 +244,7 @@ class MainWindow(QWidget):
             bool(self.cfg.auto_restore_point),
         )
         self.activity.append_log(
-            f"{APP_NAME} v{__version__} ready · {'administrator' if is_admin() else 'standard user'} · "
+            f"{APP_NAME} v{APP_VERSION} ready · {'administrator' if is_admin() else 'standard user'} · "
             f"HWID {self.hwid}"
         )
         self.activity.append_log(
@@ -218,7 +280,7 @@ class MainWindow(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        self.titlebar = TitleBar(self.root)
+        self.titlebar = TitleBar(self.root, limited_mode=self._limited_mode)
         outer.addWidget(self.titlebar)
 
         body = QWidget(self.root)
@@ -233,9 +295,6 @@ class MainWindow(QWidget):
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
-
-        self.statusbar = SystemBar(is_admin(), content)
-        content_layout.addWidget(self.statusbar)
 
         self.stack = QStackedWidget(content)
         self.stack.setStyleSheet("QStackedWidget { background: transparent; }")
@@ -260,6 +319,17 @@ class MainWindow(QWidget):
             self.stack.addWidget(page)
         self.settings.load_from_config(self.cfg)
 
+        self.diagnostics = DiagnosticsPanel(
+            self.activity, registry=self.worker_registry, executor=self.executor
+        )
+        self.diagnostics.status_message.connect(lambda msg: self._toast(msg, 'info'))
+        self.diagnostics.preset_file_requested.connect(self._import_profile_path)
+        self.diagnostics.tweak_requested.connect(
+            lambda tid: self._apply_tweak(get_tweak(tid) or {'id': tid, 'name': tid})
+        )
+        insert_at = max(0, self.activity.layout.count() - 1)
+        self.activity.layout.insertWidget(insert_at, self.diagnostics)
+
         self.overlay = FpsOverlay()
 
         self.activation = ActivationOverlay(self.root, self.cfg, self.hwid)
@@ -273,10 +343,9 @@ class MainWindow(QWidget):
 
     def _wire(self) -> None:
         self.sidebar.nav_selected.connect(self._navigate)
-        self.statusbar.license_clicked.connect(self._open_activation)
-        self.statusbar.elevate_clicked.connect(self._ask_elevation)
-        self.statusbar.monitor.updated.connect(self.dashboard.set_metrics)
-        self.statusbar.monitor.gpu_updated.connect(
+        self.titlebar.elevate_requested.connect(lambda: self._ask_elevation())
+        self.monitor.updated.connect(self.dashboard.set_metrics)
+        self.monitor.gpu_updated.connect(
             lambda stats: self.dashboard.set_gpu_name(stats.get("name", "GPU"))
         )
 
@@ -296,6 +365,7 @@ class MainWindow(QWidget):
         self.tweaks.lock_requested.connect(self._on_lock_requested)
         self.tweaks.preset_requested.connect(self._on_preset)
         self.tweaks.category_cleared.connect(lambda: self.sidebar.set_active("all"))
+        self.tweaks.category_action_requested.connect(self._on_category_action)
 
         self.activity.create_restore_requested.connect(self._create_restore_point)
         self.activity.revert_all_requested.connect(self._revert_all)
@@ -311,6 +381,7 @@ class MainWindow(QWidget):
         self.settings.import_profile_requested.connect(self._import_profile)
         self.settings.reload_requested.connect(self._reload_config)
         self.settings.reset_config_requested.connect(self._reset_config)
+        self.settings.factory_reset_requested.connect(self._factory_reset)
         self.settings.open_data_requested.connect(lambda: self._open_folder(data_dir()))
         self.settings.open_logs_requested.connect(lambda: self._open_folder(logs_dir()))
 
@@ -320,18 +391,98 @@ class MainWindow(QWidget):
         self.activation.quit_requested.connect(self.close)
 
     def _install_shortcuts(self) -> None:
-        focus = QShortcut(QKeySequence("Ctrl+F"), self)
-        focus.activated.connect(self._focus_search)
-        rescan = QShortcut(QKeySequence("F5"), self)
-        rescan.activated.connect(self._start_detection)
-        dash = QShortcut(QKeySequence("Ctrl+1"), self)
-        dash.activated.connect(lambda: self._navigate("dashboard"))
-        library = QShortcut(QKeySequence("Ctrl+2"), self)
-        library.activated.connect(lambda: self._navigate("all"))
-        activity = QShortcut(QKeySequence("Ctrl+3"), self)
-        activity.activated.connect(lambda: self._navigate("activity"))
-        settings = QShortcut(QKeySequence("Ctrl+4"), self)
-        settings.activated.connect(lambda: self._navigate("settings"))
+        for sequence, target in (
+            ('Ctrl+F', self._focus_search),
+            ('Ctrl+K', self._focus_search),
+            ('F5', self._start_detection),
+            ('Ctrl+1', lambda: self._navigate('dashboard')),
+            ('Ctrl+2', lambda: self._navigate('all')),
+            ('Ctrl+3', lambda: self._navigate('activity')),
+            ('Ctrl+4', lambda: self._navigate('settings')),
+            ('Ctrl+5', lambda: self._navigate('network')),
+            ('Ctrl+6', lambda: self._navigate('toolkit')),
+            ('Ctrl+B', lambda: self._on_preset('beginner')),
+            ('Escape', self._on_escape),
+        ):
+            shortcut = QShortcut(QKeySequence(sequence), self)
+            shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+            shortcut.activated.connect(target)
+
+
+    # ------------------------------------------------------------------
+    # lifecycle helpers
+    # ------------------------------------------------------------------
+    def _track_job(self, job: QThread, name: str) -> None:
+        job.setObjectName(name)
+        self.worker_registry.track(job)
+
+    def _untrack_job(self, job: QThread) -> None:
+        self.worker_registry.untrack(job)
+
+    def _safe_slot(self, job: QThread, callback, *bound, **keywords):
+        """Return a callback guarded against deleted Qt objects."""
+
+        def slot(*args):
+            try:
+                if sip.isdeleted(job) or sip.isdeleted(self):
+                    return
+            except RuntimeError:
+                return
+            safe_call(self, callback, *(bound + args), **keywords)
+
+        return slot
+
+    def _page_transition(self) -> None:
+        """Subtle fade-in that avoids the dark flash of a raw widget swap."""
+        if self._page_effect is None:
+            self._page_effect = QGraphicsOpacityEffect(self.stack)
+            self.stack.setGraphicsEffect(self._page_effect)
+        self._page_anim = QPropertyAnimation(self._page_effect, b"opacity", self)
+        self._page_anim.setDuration(90)
+        self._page_anim.setStartValue(0.94)
+        self._page_anim.setEndValue(1.0)
+        self._page_anim.start()
+
+    def _on_escape(self) -> None:
+        if getattr(self, "_gate_blocking", False):
+            return
+        dialog = QApplication.activeModalWidget()
+        if dialog is not None:
+            dialog.reject()
+            return
+        if self.stack.currentWidget() is not self.dashboard:
+            self._navigate('dashboard')
+
+    def _init_tray(self) -> None:
+        if not self._tray_mode or not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        self.tray_icon = QSystemTrayIcon(QIcon(logo_pixmap(32)), self)
+        self.tray_icon.setToolTip(f'bleed v{APP_VERSION}')
+        menu = QMenu(self)
+        menu.addAction('Open bleed', self._restore_from_tray)
+        menu.addAction('Safe Quick Boost', lambda: self._on_preset('beginner'))
+        menu.addAction('Revert all', self._revert_all)
+        menu.addSeparator()
+        menu.addAction('Quit', self._quit_app)
+        self.tray_icon.setContextMenu(menu)
+        self.tray_icon.activated.connect(self._on_tray_activated)
+        self.tray_icon.show()
+
+    def _on_tray_activated(self, reason) -> None:
+        if reason in (
+            QSystemTrayIcon.ActivationReason.Trigger,
+            QSystemTrayIcon.ActivationReason.DoubleClick,
+        ):
+            self._restore_from_tray()
+
+    def _restore_from_tray(self) -> None:
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def _quit_app(self) -> None:
+        self._force_quit = True
+        self.close()
 
     # ------------------------------------------------------------------
     # licence
@@ -362,7 +513,7 @@ class MainWindow(QWidget):
         else:
             chip = "Free mode"
             hint = "free mode · key unlocks all"
-        self.statusbar.set_license(active, chip)
+        self.titlebar.set_licensed(active)
         self.dashboard.set_license(active, hint)
         self.tweaks.set_license(active)
         self.settings.set_license_info(payload, self.hwid, active)
@@ -420,8 +571,9 @@ class MainWindow(QWidget):
         if self._update_job and self._update_job.isRunning():
             return
         job = UpdateCheckJob(repo, self)
-        job.result.connect(self._on_update_result)
-        job.finished.connect(self._update_job_done)
+        job.result.connect(self._safe_slot(job, self._on_update_result))
+        job.finished.connect(self._safe_slot(job, self._update_job_done))
+        self._track_job(job, 'update_check')
         self._update_job = job
         job.start()
 
@@ -429,6 +581,7 @@ class MainWindow(QWidget):
         job = self._update_job
         self._update_job = None
         if job is not None:
+            self._untrack_job(job)
             job.deleteLater()
 
     def _on_update_result(self, info: object) -> None:
@@ -558,7 +711,89 @@ class MainWindow(QWidget):
             self.stack.setCurrentWidget(self.settings)
         self.sidebar.set_active(key)
         self._rpc_page = key
+        self._page_transition()
         self._sync_discord_rpc()
+
+    def _on_category_action(self, category: str, mode: str) -> None:
+        tweaks = [t for t in TWEAKS if t.get("category") == category]
+        if not tweaks:
+            return
+        label = CATEGORY_BY_ID.get(category, {}).get("name", category)
+        if mode == "apply":
+            if any(t.get("impact") == "high" for t in tweaks) and not self._is_licensed():
+                self._require_license(f"{label} includes high-impact tweaks. Activate a key to apply them.")
+                return
+            if any(t.get("admin", True) for t in tweaks) and not is_admin():
+                self._ask_elevation(f"{label} includes protected settings. Restart as administrator to apply them.")
+                return
+            ids = [t["id"] for t in tweaks]
+            self._apply_id_list(label, ids, "category")
+            return
+
+        ids = [
+            tid for tid, entry in self.executor.state.data.get("applied", {}).items()
+            if any(t.get("category") == category for t in tweaks if t["id"] == tid)
+        ]
+        if not ids:
+            self._toast(f"No {label} tweaks are currently applied.", "info")
+            return
+        if not is_admin():
+            self._ask_elevation(f"Resetting {label} restores protected settings.")
+            return
+        if self._job and self._job.isRunning():
+            self._toast("Another operation is still running. Wait for it to finish.", "warning")
+            return
+        self.tweaks.set_cards_busy(ids, True, "Queued...")
+        self.activity.append_log(f"Resetting {label} ({len(ids)} tweaks)")
+        job = RevertListJob(self.executor, ids, self)
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.finished_result.connect(
+            self._safe_slot(job, self._on_category_reset_result, label, ids)
+        )
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "category_reset")
+        self._job = job
+        self._job_kind = "category-reset"
+        job.start()
+
+    def _on_category_reset_result(self, label: str, ids: list[str], result: OpResult) -> None:
+        self.tweaks.set_cards_busy(ids, False)
+        for tid in result.applied:
+            self.tweaks.set_applied(tid, False)
+            self._detected[tid] = False
+        record_history("reset", label, result.message)
+        self._toast(result.message, "success" if result.ok else "error")
+        self.activity.append_log(result.message)
+        self._refresh_applied_views()
+
+    def _apply_id_list(self, label: str, ids: list[str], kind: str) -> None:
+        if self._job and self._job.isRunning():
+            self._toast("Another operation is still running. Wait for it to finish.", "warning")
+            return
+        preset = {"name": label, "ids": list(ids)}
+        self.tweaks.set_cards_busy(ids, True, "Queued...")
+        self.activity.append_log(f"Applying {label} ({len(ids)} tweaks)")
+        progress = ProgressDialog(
+            self,
+            f"Applying {label}",
+            "Bleed is creating a restore point, then applying each optimisation safely.",
+            icon="shield",
+            accent=theme.ACCENT,
+        )
+        progress.set_progress(0, len(ids), "Preparing...")
+        progress.show()
+        self._progress = progress
+        job = PresetJob(self.executor, preset, self)
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.progress.connect(self._safe_slot(job, progress.set_progress))
+        job.finished_result.connect(
+            self._safe_slot(job, self._on_preset_result, preset=preset, progress=progress)
+        )
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, kind)
+        self._job = job
+        self._job_kind = kind
+        job.start()
 
     def _focus_search(self) -> None:
         self._navigate("all")
@@ -614,12 +849,13 @@ class MainWindow(QWidget):
             self.tweaks.set_applied(tid, self.executor.state.is_applied(tid))
             return
 
-        self.activity.append_log(f"▶ Applying {tweak['name']}…")
-        self.tweaks.set_busy(tid, True, "Applying…")
+        self.activity.append_log(f"Applying {tweak['name']}...")
+        self.tweaks.set_busy(tid, True, "Applying...")
         job = TweakJob(self.executor, tweak, "apply", self)
-        job.log_line.connect(self.activity.append_log)
-        job.finished_result.connect(lambda result: self._on_tweak_result(result, tweak, "apply"))
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.finished_result.connect(self._safe_slot(job, self._on_tweak_result, tweak, "apply"))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "tweak_apply")
         self._job = job
         self._job_kind = "tweak"
         job.start()
@@ -639,12 +875,13 @@ class MainWindow(QWidget):
             self.tweaks.set_applied(tid, self.executor.state.is_applied(tid))
             return
 
-        self.activity.append_log(f"↩ Reverting {tweak['name']}…")
-        self.tweaks.set_busy(tid, True, "Restoring…")
+        self.activity.append_log(f"Reverting {tweak['name']}...")
+        self.tweaks.set_busy(tid, True, "Restoring...")
         job = TweakJob(self.executor, tweak, "revert", self)
-        job.log_line.connect(self.activity.append_log)
-        job.finished_result.connect(lambda result: self._on_tweak_result(result, tweak, "revert"))
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.finished_result.connect(self._safe_slot(job, self._on_tweak_result, tweak, "revert"))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "tweak_revert")
         self._job = job
         self._job_kind = "tweak"
         job.start()
@@ -661,6 +898,7 @@ class MainWindow(QWidget):
                 self.tweaks.set_applied(tid, False)
                 self._detected[tid] = False
                 self._toast(result.message, "success")
+            record_history(mode, tweak.get("name", tid), result.message)
             self.activity.append_log(result.message)
             if result.needs_reboot:
                 self._toast("Reboot recommended to finish applying the change.", "warning")
@@ -669,7 +907,8 @@ class MainWindow(QWidget):
             self._refresh_applied_views()
         else:
             self.tweaks.show_result(tid, False, result.message)
-            self.activity.append_log("✗ " + result.message)
+            record_history(mode, tweak.get("name", tid), result.message)
+            self.activity.append_log("Failed: " + result.message)
             self._toast(result.message, "error")
             if result.code == "admin":
                 self._ask_elevation("Administrator rights are required for this change.")
@@ -721,8 +960,8 @@ class MainWindow(QWidget):
 
         ids = list(preset["ids"])
         self._preset_ids = ids
-        self.tweaks.set_cards_busy(ids, True, "Queued…")
-        self.activity.append_log(f"▶ Running preset: {preset['name']} ({len(ids)} tweaks)")
+        self.tweaks.set_cards_busy(ids, True, "Queued...")
+        self.activity.append_log(f"Running preset: {preset['name']} ({len(ids)} tweaks)")
         progress = ProgressDialog(
             self,
             f"Applying {preset['name']}",
@@ -730,15 +969,16 @@ class MainWindow(QWidget):
             icon="rocket" if key == "competitive" else "shield",
             accent=theme.ACCENT if key == "safe" else theme.ACCENT_2,
         )
-        progress.set_progress(0, len(ids), "Preparing…")
+        progress.set_progress(0, len(ids), "Preparing...")
         progress.show()
         self._progress = progress
 
         job = PresetJob(self.executor, preset, self)
-        job.log_line.connect(self.activity.append_log)
-        job.progress.connect(progress.set_progress)
-        job.finished_result.connect(lambda result: self._on_preset_result(result, preset, progress))
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.progress.connect(self._safe_slot(job, progress.set_progress))
+        job.finished_result.connect(self._safe_slot(job, self._on_preset_result, preset, progress))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "preset_apply")
         self._job = job
         self._job_kind = "preset"
         job.start()
@@ -757,6 +997,7 @@ class MainWindow(QWidget):
             for tid in result.failed:
                 self.tweaks.set_applied(tid, self.executor.state.is_applied(tid))
             self._toast(result.message, "warning" if result.failed else "success")
+            record_history("preset", str(preset.get("name", "Preset")), result.message)
             self.activity.append_log(result.message)
             if preset.get("name"):
                 try:
@@ -770,7 +1011,7 @@ class MainWindow(QWidget):
                     pass
         else:
             self._toast(result.message, "error")
-            self.activity.append_log("✗ " + result.message)
+            self.activity.append_log("Failed: " + result.message)
         if result.warning:
             self._toast("System Restore point unavailable: " + str(result.warning)[:160], "warning")
         self._refresh_applied_views()
@@ -792,7 +1033,7 @@ class MainWindow(QWidget):
             return
 
         self.activity.set_revert_busy(True)
-        self.activity.append_log(f"↩ Reverting {len(entries)} optimisations…")
+        self.activity.append_log(f"Reverting {len(entries)} optimisations...")
         progress = ProgressDialog(
             self,
             "Reverting all optimisations",
@@ -800,15 +1041,16 @@ class MainWindow(QWidget):
             icon="refresh",
             accent=theme.WARNING,
         )
-        progress.set_indeterminate("Restoring snapshots…")
+        progress.set_indeterminate("Restoring snapshots...")
         progress.show()
         self._progress = progress
 
         job = RevertAllJob(self.executor, self)
-        job.log_line.connect(self.activity.append_log)
-        job.log_line.connect(progress.set_detail)
-        job.finished_result.connect(lambda result: self._on_revert_all_result(result, progress))
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.log_line.connect(self._safe_slot(job, progress.set_detail))
+        job.finished_result.connect(self._safe_slot(job, self._on_revert_all_result, progress))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "revert_all")
         self._job = job
         self._job_kind = "revert-all"
         job.start()
@@ -837,11 +1079,12 @@ class MainWindow(QWidget):
             self._toast("Another operation is still running. Wait for it to finish.", "warning")
             return
         self.activity.set_restore_busy(True)
-        self.activity.append_log("Creating a Windows System Restore point…")
+        self.activity.append_log("Creating a Windows System Restore point...")
         job = RestorePointJob(self.executor, self)
-        job.log_line.connect(self.activity.append_log)
-        job.finished_result.connect(self._on_restore_result)
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.finished_result.connect(self._safe_slot(job, self._on_restore_result))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "restore_point")
         self._job = job
         self._job_kind = "restore"
         job.start()
@@ -852,6 +1095,7 @@ class MainWindow(QWidget):
             self._toast("Restore point created.", "success")
         else:
             self._toast(result.message, "warning")
+        record_history("restore", "System Restore", result.message)
         self.activity.append_log(result.message)
         self._refresh_applied_views()
 
@@ -870,6 +1114,7 @@ class MainWindow(QWidget):
         if self._job is job:
             self._job = None
             self._job_kind = ""
+        self._untrack_job(job)
         job.deleteLater()
 
     # ------------------------------------------------------------------
@@ -888,14 +1133,16 @@ class MainWindow(QWidget):
         self._detection_started = True
         self.tweaks.set_scanning(True)
         job = DetectionJob(TWEAKS, self.executor.timer_active, self)
-        job.finished_detection.connect(self._on_detection)
-        job.finished.connect(lambda: self._detection_finished(job))
+        job.finished_detection.connect(self._safe_slot(job, self._on_detection))
+        job.finished.connect(self._safe_slot(job, self._detection_finished, job))
+        self._track_job(job, 'detection')
         self.detection_job = job
         job.start()
 
     def _detection_finished(self, job: DetectionJob) -> None:
         if self.detection_job is job:
             self.detection_job = None
+        self._untrack_job(job)
         job.deleteLater()
 
     def _on_detection(self, results: dict) -> None:
@@ -999,8 +1246,10 @@ class MainWindow(QWidget):
             self, "Import Bleed profile", "",
             "Bleed profile (*.bleed);;JSON (*.json)",
         )
-        if not path:
-            return
+        if path:
+            self._import_profile_path(path)
+
+    def _import_profile_path(self, path: str) -> None:
         data = load_profile(Path(path))
         parsed = parse_profile(data) if data else {"error": "Could not read that file."}
         if parsed.get("error"):
@@ -1018,9 +1267,9 @@ class MainWindow(QWidget):
             if meta.get("impact") == "high" and not licensed:
                 marker = "  [24h key]"
                 pro_locked += 1
-            lines.append("•  " + meta["name"] + marker)
+            lines.append("-  " + meta["name"] + marker)
         if len(ids) > 7:
-            lines.append(f"… and {len(ids) - 7} more")
+            lines.append(f"... and {len(ids) - 7} more")
         if pro_locked:
             lines.append(f"\n{pro_locked} high-impact tweak(s) need a key — they will be skipped on Free mode.")
         meta_lines = []
@@ -1058,7 +1307,7 @@ class MainWindow(QWidget):
         if self._job and self._job.isRunning():
             self._toast("Another operation is still running. Wait for it to finish.", "warning")
             return
-        self.activity.append_log(f"▶ Applying imported profile: {parsed['name']} ({len(ids)} tweaks)")
+        self.activity.append_log(f"Applying imported profile: {parsed['name']} ({len(ids)} tweaks)")
         progress = ProgressDialog(
             self,
             f"Applying {parsed['name']}",
@@ -1066,15 +1315,16 @@ class MainWindow(QWidget):
             icon="download",
             accent=theme.ACCENT,
         )
-        progress.set_progress(0, len(ids), "Preparing…")
+        progress.set_progress(0, len(ids), "Preparing...")
         progress.show()
         self._progress = progress
         preset = {"name": str(parsed["name"]), "ids": ids}
         job = PresetJob(self.executor, preset, self)
-        job.log_line.connect(self.activity.append_log)
-        job.progress.connect(progress.set_progress)
-        job.finished_result.connect(lambda result: self._on_preset_result(result, preset, progress))
-        job.finished.connect(lambda: self._cleanup_job(job))
+        job.log_line.connect(self._safe_slot(job, self.activity.append_log))
+        job.progress.connect(self._safe_slot(job, progress.set_progress))
+        job.finished_result.connect(self._safe_slot(job, self._on_preset_result, preset, progress))
+        job.finished.connect(self._safe_slot(job, self._cleanup_job, job))
+        self._track_job(job, "profile_import")
         self._job = job
         self._job_kind = "preset"
         job.start()
@@ -1105,6 +1355,37 @@ class MainWindow(QWidget):
         self._refresh_applied_views()
         self._toast("Configuration reset to defaults.", "info")
 
+    def _factory_reset(self) -> None:
+        dlg = ConfirmDialog(
+            self,
+            "Factory reset?",
+            "All local Bleed data will be removed",
+            "Configuration, applied-tweak snapshots, licence cache, presets and history are cleared. "
+            "This cannot be undone from inside the app.",
+            "Factory reset",
+            accent=theme.WARNING,
+            icon="refresh",
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted or dlg.action != "apply":
+            return
+        try:
+            self.cfg.path.unlink(missing_ok=True)
+            self.key_cache.clear()
+            for name in ("state.json", "history.json", "transaction_log.json", "specs.txt"):
+                (self.cfg.path.parent / name).unlink(missing_ok=True)
+            self.cfg.data = copy.deepcopy(DEFAULT_CONFIG)
+            self.cfg.save()
+            self.executor.state.data = {"applied": {}, "last_runs": {}, "restore": {}}
+            self.executor.state.save()
+        except Exception as exc:  # noqa: BLE001
+            self._toast(f"Factory reset was incomplete: {exc}", "error")
+            return
+        self.settings.load_from_config(self.cfg)
+        self._refresh_license_ui()
+        self._refresh_applied_views()
+        self._toast("Factory reset complete. Restart Bleed to clear cached system handles.", "success")
+        self.activity.append_log("Factory reset completed.")
+
     # ------------------------------------------------------------------
     # misc actions
     # ------------------------------------------------------------------
@@ -1128,7 +1409,7 @@ class MainWindow(QWidget):
         if dlg.exec() != QDialog.DialogCode.Accepted or dlg.action != "apply":
             return
         if relaunch_as_admin():
-            self.activity.append_log("Relaunching with administrator rights…")
+            self.activity.append_log("Relaunching with administrator rights...")
             QTimer.singleShot(180, QApplication.instance().quit)
         else:
             self._toast("Elevation was cancelled or failed.", "warning")
@@ -1176,7 +1457,7 @@ class MainWindow(QWidget):
         super().showEvent(event)
         if self._start_monitor and not self._monitor_started:
             self._monitor_started = True
-            self.statusbar.start()
+            self.monitor.start()
         self.game_boost.start()
         prefer_dark_titlebar(self)
         if bool(self.cfg.get("acrylic", False)):
@@ -1184,10 +1465,22 @@ class MainWindow(QWidget):
         # Round immediately so the first visible frame is not a square flash.
         self._apply_window_shape()
         self._round_timer.start()
+        if self._start_minimized and not self._minimized_once:
+            self._minimized_once = True
+            QTimer.singleShot(0, self.showMinimized)
         if not self._gate_scheduled and self._show_gate and not self._is_licensed():
             QTimer.singleShot(950, self._maybe_show_gate)
 
     def closeEvent(self, event):  # noqa: N802
+        if (
+            not self._force_quit
+            and self._tray_mode
+            and self.tray_icon is not None
+            and self.tray_icon.isVisible()
+        ):
+            self.hide()
+            event.ignore()
+            return
         if self._job and self._job.isRunning():
             self._toast("An optimisation is still running. Wait for it to finish before closing.", "warning")
             event.ignore()
@@ -1199,7 +1492,7 @@ class MainWindow(QWidget):
             pass
         try:
             if self._start_monitor:
-                self.statusbar.stop()
+                self.monitor.stop()
         except Exception:
             pass
         try:
@@ -1222,9 +1515,7 @@ class MainWindow(QWidget):
             job = getattr(self, "detection_job", None)
             if job and job.isRunning():
                 job.requestInterruption()
-                if not job.wait(2500):
-                    job.terminate()
-                    job.wait(800)
+                job.wait(2500)
         except Exception:
             pass
         try:
@@ -1238,4 +1529,10 @@ class MainWindow(QWidget):
             self.activation.shutdown()
         except Exception:
             pass
+        try:
+            self.worker_registry.shutdown()
+        except Exception:
+            pass
+        if self.tray_icon is not None:
+            self.tray_icon.hide()
         super().closeEvent(event)

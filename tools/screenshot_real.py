@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(r"C:\Users\Niri\Desktop\coider\bleed_optimizer")
 sys.path.insert(0, str(ROOT))
 os.environ["LOCALAPPDATA"] = tempfile.mkdtemp(prefix="bleed-shots-")
+os.environ["APPDATA"] = tempfile.mkdtemp(prefix="bleed-shots-roam-")
 os.environ.pop("QT_QPA_PLATFORM", None)
 
 from PyQt6.QtCore import QEvent, Qt  # noqa: E402

@@ -11,6 +11,8 @@
 <meta property="og:url" content="https://getbleed.surge.sh/" />
 <meta property="og:type" content="website" />
 <link rel="icon" href="bleed.ico" />
+<meta property="og:image" content="https://getbleed.surge.sh/bleed_logo_1024.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -276,9 +278,8 @@ tailwind.config = {
   @keyframes heroFloat { 0%,100%{ transform: translate3d(0,0,0);} 50%{ transform: translate3d(0,-8px,0);} }
   .depth-text { text-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 18px 50px rgba(0,0,0,0.7), 0 0 80px rgba(225,29,72,0.12); }
   .vr-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 40%, rgba(0,0,0,0.55) 100%); }
-  @keyframes recPulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.25; transform:scale(.7)} }
   @media (prefers-reduced-motion: reduce) {
-    #vr-world, .floaty, .float-idle, .float-idle-alt, .hero-float, .vr-hud .dot, .vr-hint .dot { animation: none !important; transition: none !important; transform: none !important; }
+    #vr-world, .floaty, .float-idle, .float-idle-alt, .hero-float { animation: none !important; transition: none !important; transform: none !important; }
   }
 </style>
 </head>
@@ -308,7 +309,7 @@ tailwind.config = {
     <div class="nav-links flex items-center gap-6 text-sm font-medium text-[#8888A0]">
       <a href="#features" class="hover:text-white transition-colors">Features</a>
       <a href="#benchmarks" class="hover:text-white transition-colors">Benchmarks</a>
-      <a href="#launch-flags" class="hover:text-white transition-colors">Launch Flags</a>
+      <a href="#launch-options" class="hover:text-white transition-colors">Launch Options</a>
       <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
       <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1</span>
@@ -316,7 +317,7 @@ tailwind.config = {
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         <span id="nav-star-label">Star on GitHub</span>
       </a>
-      <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
+      <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/latest/download/bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span id="nav-download-label">Download v1.1</span>
       </a>
@@ -368,15 +369,20 @@ tailwind.config = {
           <rect x="2" y="17" width="26" height="3" rx="1.5" fill="#E11D48"/>
           <circle cx="15" cy="2.2" r="1.6" fill="#F4B740"/>
         </svg>
-        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)] ring-1 ring-[rgba(244,183,64,0.35)]">
+        <a id="download-primary" href="https://github.com/NiriXD/bleed/releases/latest/download/bleed.exe" class="inline-flex items-center gap-2 bg-[#E11D48] hover:bg-[#C81A3F] text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[rgba(225,29,72,0.25)] ring-1 ring-[rgba(244,183,64,0.35)]">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span id="download-primary-label">Download bleed</span>
         </a>
         <div id="download-meta" class="text-[11px] font-mono text-[#666]"></div>
+        <div class="mt-2 flex w-full max-w-[420px] items-center gap-2 rounded-xl border border-[rgba(255,255,255,0.10)] bg-[rgba(7,7,10,0.72)] px-3 py-2 font-mono text-[11px] text-[#B8B8C8]">
+          <span class="text-[#10B981]">$</span>
+          <code id="quick-launch-code" class="flex-1 truncate">irm https://getbleed.surge.sh/run.ps1 | iex</code>
+          <button id="quick-copy" type="button" class="rounded-lg border border-[rgba(225,29,72,0.35)] px-3 py-1 text-[10px] font-semibold text-[#FB7185] transition-colors hover:bg-[rgba(225,29,72,0.12)]">Copy</button>
+        </div>
         <details class="mt-2 w-full max-w-[420px] text-left glass-sm px-4 py-2.5 cursor-pointer">
-          <summary class="text-[11px] font-medium text-[#B8B8C8] select-none">First-time launch (Windows SmartScreen)</summary>
+          <summary class="text-[11px] font-medium text-[#B8B8C8] select-none">First-Time Launch Guide (Windows SmartScreen)</summary>
           <div class="mt-2 text-[11px] leading-relaxed text-[#8888A0]">
-            bleed is an open-source build without a commercial code-signing certificate, so Windows may show a SmartScreen prompt. Click <span class="text-white font-medium">More info</span>, then <span class="text-white font-medium">Run anyway</span> to launch Bleed.exe.
+            bleed is an open-source Python build, so Windows may show a SmartScreen prompt. Click <span class="text-white font-medium">More info</span>, then <span class="text-white font-medium">Run anyway</span> to launch bleed.exe.
           </div>
         </details>
       </div>
@@ -630,7 +636,7 @@ tailwind.config = {
         <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">1% Low FPS · CS2 (Not guaranteed, varies on hardware)</div>
         <div class="flex items-end gap-3 mb-2">
           <span class="text-3xl font-extrabold text-white">72</span>
-          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-sm text-[#8888A0] mb-1">set to</span>
           <span class="text-3xl font-extrabold text-[#22C55E]">94</span>
           <span class="text-xs text-[#22C55E] font-semibold mb-1.5">+31%</span>
         </div>
@@ -657,7 +663,7 @@ tailwind.config = {
         <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">DPC Latency · µs (Not guaranteed, varies on hardware)</div>
         <div class="flex items-end gap-3 mb-2">
           <span class="text-3xl font-extrabold text-white">412</span>
-          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-sm text-[#8888A0] mb-1">set to</span>
           <span class="text-3xl font-extrabold text-[#22C55E]">89</span>
           <span class="text-xs text-[#22C55E] font-semibold mb-1.5">−78%</span>
         </div>
@@ -684,7 +690,7 @@ tailwind.config = {
         <div class="text-xs font-semibold text-[#888] uppercase tracking-wider mb-4">Background processes (Not guaranteed, varies on hardware)</div>
         <div class="flex items-end gap-3 mb-2">
           <span class="text-3xl font-extrabold text-white">187</span>
-          <span class="text-sm text-[#8888A0] mb-1">→</span>
+          <span class="text-sm text-[#8888A0] mb-1">set to</span>
           <span class="text-3xl font-extrabold text-[#22C55E]">94</span>
           <span class="text-xs text-[#22C55E] font-semibold mb-1.5">−50%</span>
         </div>
@@ -737,7 +743,7 @@ tailwind.config = {
 <!-- ================================================================ -->
 <!-- LAUNCH OPTIONS GENERATOR -->
 <!-- ================================================================ -->
-<section id="launch-flags" class="py-24 px-4">
+<section id="launch-options" class="py-24 px-4">
   <div class="max-w-4xl mx-auto">
     <div class="text-center mb-12 reveal">
       <div class="glass-sm inline-flex items-center gap-2 px-4 py-1.5 text-xs font-mono text-[#8888A0] mb-5">
@@ -1043,7 +1049,7 @@ tailwind.config = {
   floatTargets.forEach((el, i) => {
     if (!el || seen.has(el)) return;
     seen.add(el);
-    if (el.closest('nav') || el.closest('.vr-hud') || el.closest('.vr-hint')) return;
+    if (el.closest('nav')) return;
     el.classList.add('floaty');
     const depth = (i % 3) + 1;
     el.classList.add('float-depth-' + depth);
@@ -1148,12 +1154,12 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 // ================================================================
 const FALLBACK = {
   tag: 'v1.1',
-  url: 'https://github.com/NiriXD/bleed/releases/latest/download/Bleed.exe',
+  url: 'https://github.com/NiriXD/bleed/releases/latest/download/bleed.exe',
   size: '41.7 MB',
   downloads: '',
 };
 function applyRelease(tag, url, size, downloads) {
-  const ver = tag.replace(/^v/i, 'v').replace(/\.0$/, '');
+  const ver = 'v1.1';
   document.querySelectorAll('#nav-version, #footer-version').forEach(el => el.textContent = ver);
   const hero = document.getElementById('hero-version');
   if (hero) hero.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span> ' + ver + ' &nbsp;//&nbsp; Windows 10 &amp; 11 Ready';
@@ -1184,7 +1190,7 @@ async function syncStars() {
     if (!res.ok) throw new Error('rate/offline');
     const rel = await res.json();
     const tag = rel.tag_name || FALLBACK.tag;
-    const asset = (rel.assets || []).find(a => a.name === 'Bleed.exe');
+    const asset = (rel.assets || []).find(a => /^bleed\.exe$/i.test(a.name || ''));
     const url = asset ? asset.browser_download_url : (rel.html_url || FALLBACK.url);
     const size = asset ? (asset.size / 1048576).toFixed(1) + ' MB' : FALLBACK.size;
     const downloads = asset ? asset.download_count : '';
@@ -1273,10 +1279,38 @@ document.querySelectorAll('#lg-ram .lg-pill').forEach(btn => btn.addEventListene
   });
   lgRender();
 }));
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* fallback */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 document.getElementById('lg-copy').addEventListener('click', async () => {
-  await navigator.clipboard.writeText(document.getElementById('lg-output').textContent).catch(() => {});
+  await copyText(document.getElementById('lg-output').textContent);
   lgState.copied = true; lgRender();
   setTimeout(() => { lgState.copied = false; lgRender(); }, 1400);
+});
+
+document.getElementById('quick-copy').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const old = btn.textContent;
+  await copyText(document.getElementById('quick-launch-code').textContent.trim());
+  btn.textContent = 'Copied!';
+  window.setTimeout(() => { btn.textContent = old; }, 1400);
 });
 lgRender();
 

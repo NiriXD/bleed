@@ -2,37 +2,39 @@
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------
-# Palette — neutral charcoal with a single crimson accent
+# Palette
 # ---------------------------------------------------------------------------
-BG = "#0A0A0C"
-BG_SOFT = "#0E0E11"
+BG = "#07070A"
+BG_SOFT = "#0D0D12"
 PANEL = "#121216"
 PANEL_HOVER = "#18181D"
-BORDER = "rgba(255, 255, 255, 0.07)"
-BORDER_STRONG = "rgba(255, 255, 255, 0.14)"
+GLASS = "#111117"
+BORDER = "#22222E"
+BORDER_STRONG = "#343446"
 
 TEXT = "#ECECEF"
 TEXT_DIM = "#A2A2AC"
 TEXT_FAINT = "#6C6C78"
 
-ACCENT = "#E5484D"
-ACCENT_2 = "#F2764E"
-ACCENT_SOFT = "rgba(229, 72, 77, 0.14)"
-ACCENT_LINE = "rgba(229, 72, 77, 0.40)"
+ACCENT = "#E11D48"
+ACCENT_HOVER = "#FB7185"
+ACCENT_2 = ACCENT_HOVER
+ACCENT_SOFT = "rgba(225, 29, 72, 0.14)"
+ACCENT_LINE = "rgba(225, 29, 72, 0.45)"
 
-SUCCESS = "#4FA870"
+SUCCESS = "#10B981"
 WARNING = "#E0A33F"
-DANGER = "#E5484D"
+DANGER = "#E11D48"
 INFO = "#5A8FD0"
 
-HIGH = "#E5484D"
+HIGH = "#E11D48"
 MEDIUM = "#E0A33F"
-LOW = "#4FA870"
+LOW = "#10B981"
 
 CATEGORY_COLORS = {
-    "cpu": "#E5484D",
+    "cpu": "#E11D48",
     "gpu": "#E0902F",
-    "memory": "#4FA870",
+    "memory": "#10B981",
     "input": "#B57BC9",
     "network": "#3F8FD6",
     "debloat": "#D9694F",
@@ -45,8 +47,9 @@ FONT_MONO = '"Cascadia Mono", "Consolas", monospace'
 
 # The UI family is bundled as OTFs inside the app (see app/fonts.py) and
 # registered at startup. Until it loads, or if the bundle is missing, we fall
-# back to the system Segoe UI so the app never renders in a generic face.
-_FONT_FAMILY = "Segoe UI"
+# back to the system Segoe UI Variable / Segoe UI so the app never renders in a
+# generic face.
+_FONT_FAMILY = "Segoe UI Variable"
 
 RADIUS = 11
 
@@ -63,7 +66,7 @@ def active_font() -> str:
 
 
 def no_mnemonic(text: str) -> str:
-    """Escape ``&`` so Qt never renders a mnemonic underline in a label/button."""
+    """Escape & so Qt never renders a mnemonic underline in a label/button."""
     return str(text).replace("&", "&&")
 
 
@@ -85,11 +88,11 @@ def ui_font(
 
 
 def build_stylesheet() -> str:
+    font_stack = f'"{active_font()}", "Segoe UI Variable", "Inter", "Segoe UI", sans-serif'
     return f"""
     * {{
-        font-family: "{active_font()}", "Segoe UI", sans-serif;
+        font-family: {font_stack};
         color: {TEXT};
-        outline: none;
     }}
     QWidget {{
         background: transparent;
@@ -129,9 +132,10 @@ def build_stylesheet() -> str:
         selection-background-color: {ACCENT};
         selection-color: #0B0B0D;
         font-size: 13px;
+        outline: 0;
     }}
     QLineEdit:hover {{ border-color: {BORDER_STRONG}; }}
-    QLineEdit:focus {{ border-color: {ACCENT_LINE}; background: #17171B; }}
+    QLineEdit:focus {{ border: 1px solid {ACCENT}; background: #17171B; outline: 0; }}
     QLineEdit[role="search"] {{
         padding-left: 38px;
         background: #141418;
@@ -147,12 +151,14 @@ def build_stylesheet() -> str:
         font-size: 12px;
         color: #C6C6CE;
         selection-background-color: {ACCENT};
+        outline: 0;
     }}
     QComboBox {{
         background: #141418;
         border: 1px solid {BORDER};
         border-radius: 9px;
         padding: 8px 12px;
+        outline: 0;
     }}
     QComboBox QAbstractItemView {{
         background: #17171B;
@@ -160,6 +166,7 @@ def build_stylesheet() -> str:
         border-radius: 7px;
         selection-background-color: {ACCENT_SOFT};
         padding: 4px;
+        outline: 0;
     }}
 
     /* -- buttons --------------------------------------------------------- */
@@ -171,10 +178,15 @@ def build_stylesheet() -> str:
         font-weight: 500;
         font-size: 13px;
         color: {TEXT};
+        outline: 0;
     }}
     QPushButton:hover {{ background: #222228; border-color: {BORDER_STRONG}; }}
     QPushButton:pressed {{ background: #26262D; }}
-    QPushButton:disabled {{ color: {TEXT_FAINT}; background: #121216; border-color: rgba(255,255,255,0.05); }}
+    QPushButton:disabled {{ color: {TEXT_FAINT}; background: #121216; border-color: #1A1A20; }}
+    QPushButton:focus, QPushButton:focus-visible {{
+        border: 1px solid {ACCENT};
+        outline: 0;
+    }}
 
     QPushButton[variant="primary"] {{
         background: {ACCENT};
@@ -182,14 +194,14 @@ def build_stylesheet() -> str:
         color: #FFFFFF;
         font-weight: 600;
     }}
-    QPushButton[variant="primary"]:hover {{ background: #F05A5F; border-color: #F05A5F; }}
-    QPushButton[variant="primary"]:pressed {{ background: #CF3A3F; border-color: #CF3A3F; }}
+    QPushButton[variant="primary"]:hover {{ background: {ACCENT_HOVER}; border-color: {ACCENT_HOVER}; }}
+    QPushButton[variant="primary"]:pressed {{ background: #BE123C; border-color: #BE123C; }}
     QPushButton[variant="danger"] {{
-        background: rgba(229, 72, 77, 0.10);
-        border: 1px solid rgba(229, 72, 77, 0.30);
+        background: rgba(225, 29, 72, 0.10);
+        border: 1px solid rgba(225, 29, 72, 0.30);
         color: #F08A8E;
     }}
-    QPushButton[variant="danger"]:hover {{ background: rgba(229, 72, 77, 0.18); }}
+    QPushButton[variant="danger"]:hover {{ background: rgba(225, 29, 72, 0.18); }}
     QPushButton[variant="ghost"] {{
         background: transparent;
         border: 1px solid {BORDER};
@@ -220,6 +232,14 @@ def build_stylesheet() -> str:
         color: #F2B7B9;
     }}
 
+    QToolButton {{
+        outline: 0;
+    }}
+    QToolButton:focus, QToolButton:focus-visible {{
+        border: 1px solid {ACCENT};
+        outline: 0;
+    }}
+
     /* -- containers ------------------------------------------------------ */
     QScrollArea {{ background: transparent; border: none; }}
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
@@ -237,6 +257,19 @@ def build_stylesheet() -> str:
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
     QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
     QScrollBar:horizontal {{ height: 0; }}
+
+    QListWidget, QTreeWidget, QTableView {{
+        background: #111117;
+        border: 1px solid {BORDER};
+        border-radius: 8px;
+        outline: 0;
+    }}
+    QListWidget:focus, QListWidget:focus-visible,
+    QTreeWidget:focus, QTreeWidget:focus-visible,
+    QTableView:focus, QTableView:focus-visible {{
+        border: 1px solid {ACCENT};
+        outline: 0;
+    }}
 
     /* -- dialogs / menus ------------------------------------------------- */
     QDialog {{ background: #0E0E11; }}

@@ -5,8 +5,7 @@
     "product_id": "bleed",
     "api_key": "",
     "hmac_secret": "",
-    "timeout": 12,
-    "demo_mode": false
+    "timeout": 12
   },
   "checkpoint_url": "https://kys.linkvertise.lol/DTOM/4e5d6fc7-fcf5-419e-aa6a-3537aa074a75",
   "free_tier": true,
@@ -14,5 +13,11 @@
   "restore_point_cooldown_minutes": 30,
   "acrylic": true,
   "telemetry": false,
+  "discord_rpc": true,
+  "overlay": false,
+  "update_blocker": false,
+  "updater": {
+    "repo": "NiriXD/bleed"
+  },
   "accent": "#E5484D"
 }

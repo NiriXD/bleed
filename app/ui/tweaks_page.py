@@ -67,6 +67,7 @@ class TweaksPage(QWidget):
     lock_requested = pyqtSignal(dict)
     preset_requested = pyqtSignal(str)
     category_cleared = pyqtSignal()
+    category_action_requested = pyqtSignal(str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -74,6 +75,7 @@ class TweaksPage(QWidget):
         self._licensed = True
         self._category: str | None = None
         self._priority = "all"
+        self._query = ""
         self._domains: set[str] = set()
         self._cols = 2
         self._resize_timer = QTimer(self)
@@ -168,6 +170,26 @@ class TweaksPage(QWidget):
         self.scope_chip.clicked.connect(self._clear_category)
         self.scope_chip.hide()
         priority_row.addWidget(self.scope_chip)
+
+        self.category_apply_btn = QPushButton("Apply category")
+        self.category_apply_btn.setProperty("variant", "ghost")
+        self.category_apply_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.category_apply_btn.setMinimumHeight(28)
+        self.category_apply_btn.hide()
+        self.category_apply_btn.clicked.connect(
+            lambda: self._emit_category_action("apply")
+        )
+        priority_row.addWidget(self.category_apply_btn)
+
+        self.category_reset_btn = QPushButton("Reset category")
+        self.category_reset_btn.setProperty("variant", "ghost")
+        self.category_reset_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.category_reset_btn.setMinimumHeight(28)
+        self.category_reset_btn.hide()
+        self.category_reset_btn.clicked.connect(
+            lambda: self._emit_category_action("reset")
+        )
+        priority_row.addWidget(self.category_reset_btn)
 
         self.results_label = QLabel("")
         self.results_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px;")
@@ -330,6 +352,10 @@ class TweaksPage(QWidget):
         self.set_category(None)
         self.category_cleared.emit()
 
+    def _emit_category_action(self, mode: str) -> None:
+        if self._category:
+            self.category_action_requested.emit(self._category, mode)
+
     def set_category(self, category: str | None) -> None:
         self._category = category if category in CATEGORY_BY_ID else None
         if self._category:
@@ -339,10 +365,14 @@ class TweaksPage(QWidget):
             self.scope_chip.accent = cat.get("color", theme.ACCENT)
             self.scope_chip.set_checked_silent(True)
             self.scope_chip.show()
+            self.category_apply_btn.show()
+            self.category_reset_btn.show()
             self.title.setText(cat["name"])
             self.subtitle.setText(cat.get("blurb", ""))
         else:
             self.scope_chip.hide()
+            self.category_apply_btn.hide()
+            self.category_reset_btn.hide()
             self.title.setText("Optimisation library")
             self.subtitle.setText(
                 f"{len(TWEAKS)} real, reversible tweaks · every change is snapshotted first"
@@ -382,6 +412,7 @@ class TweaksPage(QWidget):
         return visible
 
     def _apply_filters(self, *_args) -> None:
+        self._query = self.search.text().strip().lower()
         if not self._built:
             self._build_cards()
             return
@@ -413,10 +444,12 @@ class TweaksPage(QWidget):
             else:
                 for index, tweak in enumerate(visible):
                     card = self.cards[tweak["id"]]
+                    card.set_highlight(self._query)
                     self.grid.addWidget(card, index // cols, index % cols)
                     card.show()
             for tid, card in self.cards.items():
                 if tid not in wanted:
+                    card.set_highlight("")
                     card.hide()
         finally:
             self.grid.setEnabled(True)

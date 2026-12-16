@@ -431,8 +431,8 @@ class DashboardPage(ScrollPage):
         # ---- latency & fps lab -------------------------------------------
         lab = Panel()
         lab_row = QHBoxLayout(lab)
-        lab_row.setContentsMargins(18, 14, 16, 14)
-        lab_row.setSpacing(22)
+        lab_row.setContentsMargins(14, 14, 12, 14)
+        lab_row.setSpacing(10)
         lab_col = QVBoxLayout()
         lab_col.setSpacing(2)
         lab_title = QLabel("Latency & FPS lab")
@@ -460,7 +460,7 @@ class DashboardPage(ScrollPage):
         self.bench_btn.setProperty("variant", "ghost")
         self.bench_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.bench_btn.setFixedHeight(34)
-        self.bench_btn.setMinimumWidth(130)
+        self.bench_btn.setMinimumWidth(118)
         self.bench_btn.clicked.connect(self._run_benchmark)
         lab_row.addWidget(self.bench_btn, 0, Qt.AlignmentFlag.AlignVCenter)
 
@@ -468,7 +468,7 @@ class DashboardPage(ScrollPage):
         self.copy_bench_btn.setProperty("variant", "ghost")
         self.copy_bench_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.copy_bench_btn.setFixedHeight(34)
-        self.copy_bench_btn.setMinimumWidth(150)
+        self.copy_bench_btn.setMinimumWidth(138)
         self.copy_bench_btn.setToolTip("Copy a plain-text before/after summary for Discord")
         self.copy_bench_btn.clicked.connect(self._copy_benchmark_result)
         lab_row.addWidget(self.copy_bench_btn, 0, Qt.AlignmentFlag.AlignVCenter)

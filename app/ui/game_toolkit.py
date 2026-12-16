@@ -99,6 +99,17 @@ class GameToolkitPage(ScrollPage):
             self.game_buttons[gid] = btn
             top.addWidget(btn)
         top.addStretch(1)
+        top_spec = QLabel("")
+        self.spec_label = top_spec
+        self.spec_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 9px;")
+        top.addWidget(self.spec_label)
+        root.addLayout(top)
+
+        opts = QHBoxLayout()
+        opts.setSpacing(10)
+        threads_label = QLabel("Threads")
+        threads_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px; font-weight: 600;")
+        opts.addWidget(threads_label)
         self.threads_group = QButtonGroup(self)
         self.threads_group.setExclusive(True)
         self.thread_buttons: dict[int, QPushButton] = {}
@@ -110,7 +121,11 @@ class GameToolkitPage(ScrollPage):
             b.toggled.connect(lambda _=False, tt=t: self._refresh_output())
             self.threads_group.addButton(b)
             self.thread_buttons[t] = b
-            top.addWidget(b)
+            opts.addWidget(b)
+        ram_label = QLabel("RAM")
+        ram_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px; font-weight: 600;")
+        ram_label.setContentsMargins(10, 0, 0, 0)
+        opts.addWidget(ram_label)
         self.ram_group = QButtonGroup(self)
         self.ram_group.setExclusive(True)
         self.ram_buttons: dict[int, QPushButton] = {}
@@ -122,11 +137,9 @@ class GameToolkitPage(ScrollPage):
             b.toggled.connect(lambda _=False, gg=gb: self._refresh_output())
             self.ram_group.addButton(b)
             self.ram_buttons[gb] = b
-            top.addWidget(b)
-        self.spec_label = QLabel("")
-        self.spec_label.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 9px;")
-        top.addWidget(self.spec_label)
-        root.addLayout(top)
+            opts.addWidget(b)
+        opts.addStretch(1)
+        root.addLayout(opts)
 
         self.code = QPlainTextEdit()
         self.code.setReadOnly(True)

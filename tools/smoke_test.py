@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 TMP = Path(tempfile.mkdtemp(prefix="bleed-smoke-"))
 os.environ["LOCALAPPDATA"] = str(TMP)
+os.environ["APPDATA"] = str(TMP)
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtCore import QEvent, QTimer  # noqa: E402
@@ -53,7 +54,6 @@ def main() -> int:
     app.setStyleSheet(theme.build_stylesheet())
 
     cfg = Config()
-    cfg.set("api.demo_mode", True)
     cfg.set("free_tier", True)
     cfg.save()
 
@@ -63,7 +63,7 @@ def main() -> int:
         traceback.print_exc()
         return 2
 
-    win.resize(1440, 920)
+    win.resize(1366, 768)
     win.show()
     pump(app, 20)
 
@@ -119,8 +119,8 @@ def main() -> int:
     win.activation.dismiss()
     pump(app, 25)
 
-    # second pass at the smaller minimum size to verify responsiveness
-    win.resize(1080, 720)
+    # second pass at the 125% DPI logical size for a 1366x768 display
+    win.resize(1093, 614)
     win._navigate("dashboard")
     pump(app, 20)
     shot(win, "10_dashboard_compact.png")

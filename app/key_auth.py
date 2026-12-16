@@ -349,12 +349,8 @@ def _normalise_response(status: int, body: dict | str, hwid: str) -> AuthResult:
         or ""
     ).strip()
 
-    valid = bool(
-        combined.get("valid")
-        or combined.get("success")
-        or combined.get("ok")
-        or str(combined.get("status", "")).lower() in {"success", "active", "valid", "ok"}
-    )
+    # Unlock strictly on the server's explicit "valid": true flag.
+    valid = combined.get("valid") is True
 
     if status == 429:
         return AuthResult(False, "Too many attempts. Wait a minute and try again.", code="rate_limit")
@@ -446,7 +442,7 @@ def verify_key(key: str, hwid: str, cfg: Config) -> AuthResult:
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "User-Agent": "Bleed/1.0",
+        "User-Agent": "Bleed/1.1",
     }
     api_key = str(cfg.get("api.api_key", "") or "")
     if api_key:

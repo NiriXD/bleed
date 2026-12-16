@@ -1,6 +1,9 @@
 """Glassmorphic optimisation card with animated toggle, badges and status."""
 from __future__ import annotations
 
+import html
+import re
+
 from PyQt6.QtCore import (
     QEasingCurve,
     QPropertyAnimation,
@@ -32,6 +35,20 @@ def _rgba(hex_color: str, alpha: float) -> str:
     return f"rgba({r}, {g}, {b}, {alpha:.2f})"
 
 
+def _highlight(text: str, query: str) -> str:
+    safe = html.escape(str(text))
+    term = str(query or "").strip()
+    if not term:
+        return safe
+    safe_term = re.escape(html.escape(term))
+    return re.sub(
+        f"({safe_term})",
+        r"<span style='background-color:#5E1730;color:#FB7185;'>\\1</span>",
+        safe,
+        flags=re.IGNORECASE,
+    )
+
+
 class ImpactBadge(QLabel):
     def __init__(self, impact: str, locked: bool = False, parent=None):
         super().__init__(parent)
@@ -46,7 +63,7 @@ class ImpactBadge(QLabel):
         color = colors.get(self.impact, theme.TEXT_DIM)
         text = labels.get(self.impact, "Impact")
         if self.locked:
-            text = "🔒 " + text
+            text = "Key: " + text
         self.setText(text)
         self.setStyleSheet(
             f"QLabel {{ color: {color}; background: {_rgba(color, 0.10)};"
@@ -110,6 +127,7 @@ class TweakCard(QWidget):
         name_col.setSpacing(3)
         name_col.setContentsMargins(0, 0, 0, 0)
         name = QLabel(tweak["name"])
+        self.name_label = name
         name.setStyleSheet(
             f"color: {theme.TEXT}; font-size: 13px; font-weight: 600;"
             " letter-spacing: -0.1px; line-height: 1.35;"
@@ -127,6 +145,11 @@ class TweakCard(QWidget):
         cat = QLabel(self._category.get("name", "Tweak"))
         cat.setStyleSheet(f"color: {self._color}; font-size: 10px; font-weight: 600;")
         meta.addWidget(cat)
+        reversible = QLabel("  ·  Reversible" if not self._one_shot else "  ·  One-time")
+        reversible.setStyleSheet(
+            f"color: {theme.TEXT_FAINT}; font-size: 9px; font-weight: 500;"
+        )
+        meta.addWidget(reversible)
         if tweak.get("reboot"):
             dot = QLabel("·")
             dot.setStyleSheet(f"color: {theme.TEXT_FAINT};")
@@ -177,6 +200,7 @@ class TweakCard(QWidget):
         # Plain-English "what you'll feel in-game" summary on the card face.
         # The technical registry/hex details live in the Details dialog.
         desc = QLabel(tweak["benefit"])
+        self.desc_label = desc
         desc.setStyleSheet(
             f"color: {theme.TEXT_DIM}; font-size: 11px; line-height: 1.45;"
         )
@@ -289,6 +313,11 @@ class TweakCard(QWidget):
         p.end()
 
     # -- state --------------------------------------------------------------
+    def set_highlight(self, query: str) -> None:
+        """Mark the current search term without changing card geometry."""
+        self.name_label.setText(_highlight(self.tweak.get("name", ""), query))
+        self.desc_label.setText(_highlight(self.tweak.get("benefit", ""), query))
+
     def set_applied(self, applied: bool) -> None:
         self._applied = applied
         if self.switch is not None:
