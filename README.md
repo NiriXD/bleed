@@ -1,21 +1,34 @@
 # bleed
 <p align="center">
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Release" />
+  <a href="https://github.com/releases/latest">
+    <img src="https://img.shields.io/github/v/release/NiriXD/bleed?style=flat-square&label=RELEASE&color=E11D48&labelColor=111117" alt="Release" />
   </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Downloads" />
+  <a href="https://github.com/releases">
+    <img src="https://img.shields.io/github/downloads/NiriXD/bleed/total?style=flat-square&label=DOWNLOADS&color=10B981&labelColor=111117" alt="Downloads" />
   </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="Stars" />
+  <a href="https://github.com/stargazers">
+    <img src="https://img.shields.io/github/stars/NiriXD/bleed?style=flat-square&label=STARS&color=E11D48&labelColor=111117" alt="Stars" />
   </a>
-  <img src="https://shields.io" alt="Platform" />
-  <img src="https://shields.io" alt="Stack" />
-  <a href="https://surge.sh">
-    <img src="https://shields.io" alt="Website" />
+  <img src="https://img.shields.io/badge/PLATFORM-WINDOWS_10_%2F_11-111117?style=flat-square&labelColor=09090D" alt="Platform" />
+  <a href="https://getbleed.surge.sh/">
+    <img src="https://img.shields.io/badge/WEBSITE-GETBLEED.SURGE.SH-E11D48?style=flat-square&labelColor=111117" alt="Website" />
   </a>
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="License" />
+  <a href="https://github.com/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/NiriXD/bleed?style=flat-square&label=LICENSE&color=111117&labelColor=09090D" alt="License" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/releases/latest">
+    <img src="https://img.shields.io/badge/DOWNLOAD_BLEED-LATEST_RELEASE-E11D48?style=for-the-badge&logo=github&logoColor=white" height="32" alt="Download bleed" />
+  </a>
+  &nbsp;
+  <a href="https://getbleed.surge.sh/">
+    <img src="https://img.shields.io/badge/LAUNCH_WEBSITE-GETBLEED.SURGE.SH-111117?style=for-the-badge&logo=googlechrome&logoColor=E11D48" height="32" alt="Website" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/issues/new">
+    <img src="https://img.shields.io/badge/SUBMIT_CONFIG-COMMUNITY_PRESET-111117?style=for-the-badge&logo=git&logoColor=10B981" height="32" alt="Submit Config" />
   </a>
 </p>
 
