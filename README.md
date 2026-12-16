@@ -1,4 +1,23 @@
 # bleed
+<p align="center">
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Release" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Downloads" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="Stars" />
+  </a>
+  <img src="https://shields.io" alt="Platform" />
+  <img src="https://shields.io" alt="Stack" />
+  <a href="https://surge.sh">
+    <img src="https://shields.io" alt="Website" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="License" />
+  </a>
+</p>
 
 A dark, glassmorphic Windows PC and gaming optimizer built with **Python + PyQt6**.
 bleed ships **50 real, reversible tweaks** across CPU/power, GPU/graphics,
