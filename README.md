@@ -12,7 +12,6 @@
     <img src="assets/btn-config.svg" alt="Submit Config" />
   </a>
 </p>
-
 A dark, glassmorphic Windows PC and gaming optimizer built with **Python + PyQt6**.
 bleed ships **50 real, reversible tweaks** across CPU/power, GPU/graphics,
 memory/storage, input latency, networking and debloat. Every change is snapshotted
