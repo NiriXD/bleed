@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://w3.org" width="220" height="44" viewBox="0 0 220 44" shape-rendering="crispEdges">
+  <rect x="4" y="0" width="212" height="4" fill="#E11D48"/>
+  <rect x="0" y="4" width="4" height="36" fill="#E11D48"/>
+  <rect x="216" y="4" width="4" height="36" fill="#E11D48"/>
+  <rect x="4" y="40" width="212" height="4" fill="#9F1239"/>
+  <rect x="4" y="4" width="212" height="36" fill="#111117"/>
+  <path d="M20 14l10 8-10 8V14z" fill="#E11D48"/>
+  <text x="122" y="27" fill="#F4F4F6" font-family="monospace, 'Courier New'" font-weight="900" font-size="14" letter-spacing="1.5" text-anchor="middle">LAUNCH WEBSITE</text>
+</svg>
