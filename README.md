@@ -1,16 +1,10 @@
 # bleed
 <p align="center">
-  <a href="https://github.com/releases/latest">
-    <img src="assets/btn-download.svg" alt="Download bleed" />
-  </a>
+  <a href="https://github.com/releases/latest"><img src="assets/btn-download.svg" alt="Download bleed" /></a>
   &nbsp;&nbsp;
-  <a href="https://getbleed.surge.sh/">
-    <img src="assets/btn-website.svg" alt="Launch Website" />
-  </a>
+  <a href="https://getbleed.surge.sh/"><img src="assets/btn-website.svg" alt="Launch Website" /></a>
   &nbsp;&nbsp;
-  <a href="https://github.com/issues/new">
-    <img src="assets/btn-config.svg" alt="Submit Config" />
-  </a>
+  <a href="https://github.com/issues/new"><img src="assets/btn-config.svg" alt="Submit Config" /></a>
 </p>
 A dark, glassmorphic Windows PC and gaming optimizer built with **Python + PyQt6**.
 bleed ships **50 real, reversible tweaks** across CPU/power, GPU/graphics,
