@@ -312,14 +312,14 @@ tailwind.config = {
       <a href="#launch-options" class="hover:text-white transition-colors">Launch Options</a>
       <a href="#tweaks" class="hover:text-white transition-colors">All 50 Tweaks</a>
       <a href="#keys" class="hover:text-white transition-colors">Key System</a>
-      <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v1.1</span>
+      <span id="nav-version" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[#8888A0] glass-sm">v2.0</span>
       <a id="nav-star" href="https://github.com/NiriXD/bleed" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E8E8ED] glass-sm hover:border-[rgba(225,29,72,0.35)] transition-all duration-200">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         <span id="nav-star-label">Star on GitHub</span>
       </a>
       <a id="nav-download" href="https://github.com/NiriXD/bleed/releases/latest/download/bleed.exe" class="inline-flex items-center gap-1.5 bg-[#E11D48] hover:bg-[#C81A3F] text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all duration-200">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span id="nav-download-label">Download v1.1</span>
+        <span id="nav-download-label">Download v2.0</span>
       </a>
     </div>
     <button id="menu-toggle" class="md:hidden text-[#8888A0] hover:text-white p-1">
@@ -342,7 +342,7 @@ tailwind.config = {
     <div class="flex justify-center mb-8">
       <div id="hero-version" class="glass-sm inline-flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#8888A0]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>
-        v1.1 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
+        v2.0 &nbsp;//&nbsp; Windows 10 &amp; 11 Ready
       </div>
     </div>
 
@@ -392,13 +392,13 @@ tailwind.config = {
       </a>
     </div>
 
-    <!-- UI Preview Window (mirrors the real v1.1 app) -->
+    <!-- UI Preview Window (mirrors the real v2.0 app) -->
     <div class="preview-window max-w-4xl mx-auto">
       <!-- Title bar -->
       <div class="flex items-center gap-2 px-4 py-2.5 bg-[rgba(14,14,20,0.6)] border-b border-[rgba(255,255,255,0.04)]">
         <svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
         <span class="text-xs font-medium text-[#8888A0]">bleed</span>
-        <span class="text-[9px] text-[#555] ml-auto font-mono">v1.1 · 50 optimisations loaded</span>
+        <span class="text-[9px] text-[#555] ml-auto font-mono">v2.0 · 50 optimisations loaded</span>
       </div>
       <!-- Body -->
       <div class="flex h-[360px]">
@@ -974,7 +974,7 @@ tailwind.config = {
     <div class="flex items-center gap-2.5">
       <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0E0E12"/><path d="M16 4C12 4 8 10 8 16C8 22 12 26 16 26C20 26 22 22 22 18C22 16 20 14 18 14C16.5 14 15 15 15 16.5C15 18 16.5 19 18 19C18.5 19 19 18.5 19 18" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
       <span class="text-sm font-semibold text-[#666]">bleed</span>
-      <span id="footer-version" class="text-[10px] font-mono text-[#444]">v1.1</span>
+      <span id="footer-version" class="text-[10px] font-mono text-[#444]">v2.0</span>
     </div>
     <div class="flex items-center gap-6 text-xs text-[#555]">
       <a href="#" class="hover:text-white transition-colors">GitHub</a>
@@ -1153,13 +1153,13 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 // 1. LIVE GITHUB RELEASE SYNC (fallback to latest release)
 // ================================================================
 const FALLBACK = {
-  tag: 'v1.1',
+  tag: 'v2.0',
   url: 'https://github.com/NiriXD/bleed/releases/latest/download/bleed.exe',
   size: '41.7 MB',
   downloads: '',
 };
 function applyRelease(tag, url, size, downloads) {
-  const ver = 'v1.1';
+  const ver = 'v2.0';
   document.querySelectorAll('#nav-version, #footer-version').forEach(el => el.textContent = ver);
   const hero = document.getElementById('hero-version');
   if (hero) hero.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span> ' + ver + ' &nbsp;//&nbsp; Windows 10 &amp; 11 Ready';

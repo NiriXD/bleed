@@ -12,55 +12,47 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          node-version: "20"
 
-      - name: Install dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
-
-      - name: Compile check
-        run: python -m compileall -q app core main.py tools
-
-      - name: Generate icon
-        run: python tools/make_icon.py assets/bleed.ico
-
-      - name: Build standalone executable
-        shell: pwsh
-        run: ./build.ps1 -SkipInstall -Python python
-
-      - name: Normalize executable name
+      - name: Set up Rust
         shell: pwsh
         run: |
-          $source = Join-Path (Get-Location) "dist/Bleed.exe"
-          if (-not (Test-Path $source)) {
-            $source = Join-Path (Get-Location) "dist/bleed.exe"
-          }
-          if (-not (Test-Path $source)) { throw "Build output was not found in dist" }
-          $target = Join-Path (Get-Location) "dist/bleed.exe"
-          if ((Split-Path $source -Leaf) -ne "bleed.exe") {
-            Copy-Item -LiteralPath $source -Destination $target -Force
-          }
-          Get-Item $target | Select-Object FullName, Length
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+          rustup default stable-x86_64-pc-windows-msvc
+          rustc --version
+          cargo --version
+
+      - name: Install Tauri CLI wrapper
+        run: npm install --no-audit --no-fund
+
+      - name: Cargo check
+        working-directory: src-tauri
+        run: cargo check --release
+
+      - name: Build release executable
+        run: npx tauri build --no-bundle
 
       - name: Verify executable
         shell: pwsh
         run: |
-          $exe = Join-Path (Get-Location) "dist/bleed.exe"
-          if (-not (Test-Path $exe)) { throw "dist/bleed.exe is missing" }
+          $exe = Join-Path (Get-Location) "src-tauri/target/release/bleed.exe"
+          if (-not (Test-Path $exe)) { throw "src-tauri/target/release/bleed.exe is missing" }
           $bytes = [IO.File]::ReadAllBytes($exe)
           if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "Unexpected executable header" }
-          Write-Host "Verified dist/bleed.exe ($([math]::Round($bytes.Length / 1MB, 1)) MB)"
+          Write-Host "Verified bleed.exe ($([math]::Round($bytes.Length / 1MB, 1)) MB)"
 
       - name: Attach executable to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/bleed.exe
+          files: src-tauri/target/release/bleed.exe
           generate_release_notes: true

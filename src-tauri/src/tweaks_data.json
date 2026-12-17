@@ -1,0 +1,2839 @@
+{
+ "version": "2.0.0",
+ "categories": [
+  {
+   "id": "cpu",
+   "name": "CPU & Power",
+   "domain": "FPS & Performance",
+   "color": "#E5484D",
+   "blurb": "Power plans, scheduler priorities and latency-friendly CPU states."
+  },
+  {
+   "id": "gpu",
+   "name": "GPU & Graphics",
+   "domain": "Graphics & Visuals",
+   "color": "#E0902F",
+   "blurb": "Scheduling, fullscreen path, overlays and compositor overhead."
+  },
+  {
+   "id": "memory",
+   "name": "Memory & Storage",
+   "domain": "Memory & Storage",
+   "color": "#4FA870",
+   "blurb": "RAM pressure, SysMain, NTFS metadata and disk housekeeping."
+  },
+  {
+   "id": "input",
+   "name": "Input Latency",
+   "domain": "Input Latency",
+   "color": "#B57BC9",
+   "blurb": "Timer resolution, raw mouse input, USB and interrupt handling."
+  },
+  {
+   "id": "network",
+   "name": "Network & Ping",
+   "domain": "Network & Ping",
+   "color": "#3F8FD6",
+   "blurb": "TCP pacing, DNS, QoS and bandwidth hogs."
+  },
+  {
+   "id": "debloat",
+   "name": "Debloat & Privacy",
+   "domain": "Privacy & Debloat",
+   "color": "#D9694F",
+   "blurb": "Telemetry, background apps, ads and leftover junk files."
+  }
+ ],
+ "safe_ids": [
+  "priority_separation",
+  "power_throttling_off",
+  "game_mode",
+  "startup_delay",
+  "fast_startup",
+  "fso_off",
+  "game_dvr_off",
+  "visual_fx_performance",
+  "transparency_off",
+  "window_animations_off",
+  "windowed_game_opt",
+  "shader_cache_clean",
+  "standby_purge",
+  "last_access_off",
+  "hibernation_off",
+  "disable_8dot3",
+  "timer_resolution",
+  "mouse_accel_off",
+  "usb_suspend_off",
+  "mmcss_games",
+  "scroll_inactive_off",
+  "cursor_shadow_off",
+  "nagle_off",
+  "dns_cloudflare",
+  "delivery_optimization",
+  "network_throttling",
+  "netbios_off",
+  "qos_reserve_off",
+  "adapter_power_off",
+  "telemetry_off",
+  "background_uwp_off",
+  "suggestions_off",
+  "temp_clean",
+  "cortana_off",
+  "legacy_services_off",
+  "widgets_off",
+  "bing_search_off",
+  "gamebar_overlay_off"
+ ],
+ "presets": {
+  "safe_quick_boost": {
+   "name": "Safe Quick Boost",
+   "description": "38 low-risk, reversible tweaks that speed up Windows without risky changes.",
+   "ids": [
+    "priority_separation",
+    "power_throttling_off",
+    "game_mode",
+    "startup_delay",
+    "fast_startup",
+    "fso_off",
+    "game_dvr_off",
+    "visual_fx_performance",
+    "transparency_off",
+    "window_animations_off",
+    "windowed_game_opt",
+    "shader_cache_clean",
+    "standby_purge",
+    "last_access_off",
+    "hibernation_off",
+    "disable_8dot3",
+    "timer_resolution",
+    "mouse_accel_off",
+    "usb_suspend_off",
+    "mmcss_games",
+    "scroll_inactive_off",
+    "cursor_shadow_off",
+    "nagle_off",
+    "dns_cloudflare",
+    "delivery_optimization",
+    "network_throttling",
+    "netbios_off",
+    "qos_reserve_off",
+    "adapter_power_off",
+    "telemetry_off",
+    "background_uwp_off",
+    "suggestions_off",
+    "temp_clean",
+    "cortana_off",
+    "legacy_services_off",
+    "widgets_off",
+    "bing_search_off",
+    "gamebar_overlay_off"
+   ]
+  },
+  "safe_balanced": {
+   "name": "Safe Balanced",
+   "description": "Well-tested responsive set of tweaks.",
+   "ids": [
+    "priority_separation",
+    "power_throttling_off",
+    "game_mode",
+    "fast_startup",
+    "fso_off",
+    "game_dvr_off",
+    "visual_fx_performance",
+    "windowed_game_opt",
+    "standby_purge",
+    "hibernation_off",
+    "timer_resolution",
+    "mouse_accel_off",
+    "mmcss_games",
+    "nagle_off",
+    "dns_cloudflare",
+    "delivery_optimization",
+    "network_throttling",
+    "telemetry_off",
+    "background_uwp_off"
+   ]
+  },
+  "competitive": {
+   "name": "Competitive Max FPS",
+   "description": "Low-latency tuning across CPU, GPU, input and network.",
+   "ids": [
+    "priority_separation",
+    "power_throttling_off",
+    "game_mode",
+    "fast_startup",
+    "fso_off",
+    "game_dvr_off",
+    "visual_fx_performance",
+    "windowed_game_opt",
+    "standby_purge",
+    "hibernation_off",
+    "timer_resolution",
+    "mouse_accel_off",
+    "mmcss_games",
+    "nagle_off",
+    "dns_cloudflare",
+    "delivery_optimization",
+    "network_throttling",
+    "telemetry_off",
+    "background_uwp_off"
+   ]
+  }
+ },
+ "tweaks": [
+  {
+   "id": "ultimate_performance",
+   "title": "Unlock Ultimate Performance Plan",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "high",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Power"
+   ],
+   "plain_description": "Creates and activates Windows' hidden Ultimate Performance power plan, which removes core parking and aggressive power-saving behaviour.",
+   "benefit": "Smoother frame pacing and typically 1\u20135% higher average FPS. Best on desktops; laptops may run hotter.",
+   "note": "Your previous power plan is restored automatically on revert.",
+   "registry_diff": [
+    "POWER PLAN ultimate"
+   ],
+   "apply": [
+    {
+     "type": "power_plan",
+     "mode": "ultimate"
+    }
+   ],
+   "revert": [
+    {
+     "type": "power_plan",
+     "mode": "restore"
+    }
+   ],
+   "detect": {
+    "type": "active_plan",
+    "contains": "Ultimate"
+   }
+  },
+  {
+   "id": "core_parking",
+   "title": "Disable CPU Core Parking",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "high",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Power",
+    "Latency"
+   ],
+   "plain_description": "Forces every CPU core to stay unparked so game threads never wait for a sleeping core to wake up.",
+   "benefit": "Reduces micro-stutter and 1% low frame drops. Bigger gains on laptops and power-saving plans.",
+   "note": "Slightly higher idle power draw and temperatures.",
+   "registry_diff": [
+    "POWER SUB_PROCESSOR / CPMINCORES = 100"
+   ],
+   "apply": [
+    {
+     "type": "power",
+     "subgroup": "SUB_PROCESSOR",
+     "setting": "CPMINCORES",
+     "value": 100
+    }
+   ],
+   "revert": [
+    {
+     "type": "power",
+     "subgroup": "SUB_PROCESSOR",
+     "setting": "CPMINCORES",
+     "value": 0
+    }
+   ],
+   "detect": {
+    "type": "power_setting",
+    "subgroup": "SUB_PROCESSOR",
+    "setting": "CPMINCORES",
+    "equals": "100"
+   }
+  },
+  {
+   "id": "priority_separation",
+   "title": "Prioritise Foreground Games",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Latency"
+   ],
+   "plain_description": "Sets Win32PrioritySeparation to 26 (0x1A), giving the foreground game longer CPU time slices and shorter background interruptions.",
+   "benefit": "Snappier alt-tabbing and more consistent frame delivery in CPU-bound games.",
+   "note": "",
+   "registry_diff": [
+    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation = 26 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+     "name": "Win32PrioritySeparation",
+     "value": 26,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+     "name": "Win32PrioritySeparation",
+     "value": 2,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+    "name": "Win32PrioritySeparation",
+    "equals": 26
+   }
+  },
+  {
+   "id": "power_throttling_off",
+   "title": "Disable Power Throttling",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Power"
+   ],
+   "plain_description": "Stops Windows from silently lowering the clock speed of background and foreground processes to save energy.",
+   "benefit": "Prevents random clock dips that show up as stutter in competitive games.",
+   "note": "",
+   "registry_diff": [
+    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff = 1 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+     "name": "PowerThrottlingOff",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+     "name": "PowerThrottlingOff",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+    "name": "PowerThrottlingOff",
+    "equals": 1
+   }
+  },
+  {
+   "id": "processor_idle_off",
+   "title": "Disable CPU Idle States",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Power",
+    "Latency"
+   ],
+   "plain_description": "Disables deep processor idle states so the CPU responds immediately instead of waking from a low-power state.",
+   "benefit": "Lower input-to-photon latency in CPU-bound scenes; useful for stable overclocked desktops.",
+   "note": "Idle temperatures and power usage will rise. Not recommended on laptops running on battery.",
+   "registry_diff": [
+    "POWER SUB_PROCESSOR / 5d76a2ca-e8c0-402f-a133-2158492d58ad = 1"
+   ],
+   "apply": [
+    {
+     "type": "power",
+     "subgroup": "SUB_PROCESSOR",
+     "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad",
+     "value": 1
+    }
+   ],
+   "revert": [
+    {
+     "type": "power",
+     "subgroup": "SUB_PROCESSOR",
+     "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad",
+     "value": 0
+    }
+   ],
+   "detect": {
+    "type": "power_setting",
+    "subgroup": "SUB_PROCESSOR",
+    "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad",
+    "equals": "1"
+   }
+  },
+  {
+   "id": "game_mode",
+   "title": "Enable Windows Game Mode",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Gaming"
+   ],
+   "plain_description": "Tells Windows to prioritise the game's CPU and GPU resources and suppress background work while you play.",
+   "benefit": "Fewer background-induced frame drops; no effect on a perfectly clean system.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\GameBar\\AutoGameModeEnabled = 1 (dword)",
+    "HKCU\\Software\\Microsoft\\GameBar\\AllowAutoGameMode = 1 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AutoGameModeEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AllowAutoGameMode",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AutoGameModeEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AllowAutoGameMode",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\GameBar",
+    "name": "AutoGameModeEnabled",
+    "equals": 1
+   }
+  },
+  {
+   "id": "startup_delay",
+   "title": "Remove Startup App Delay",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Boot",
+    "Performance"
+   ],
+   "plain_description": "Removes the artificial 10-second delay Windows adds before launching startup applications.",
+   "benefit": "Faster desktop readiness after login; no in-game FPS change.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize\\StartupDelayInMSec = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+     "name": "StartupDelayInMSec",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+     "name": "StartupDelayInMSec"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+    "name": "StartupDelayInMSec",
+    "equals": 0
+   }
+  },
+  {
+   "id": "fast_startup",
+   "title": "Disable Fast Startup",
+   "category": "cpu",
+   "category_name": "CPU & Power",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Boot",
+    "Power"
+   ],
+   "plain_description": "Makes Windows perform a true full shutdown instead of hibernating the kernel, clearing stale driver and timer state.",
+   "benefit": "Fixes weird post-boot stutter, timer issues and driver glitches. Boot is a few seconds slower.",
+   "note": "Also prevents 'Fast Startup' from masking shutdown problems.",
+   "registry_diff": [
+    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\\HiberbootEnabled = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+     "name": "HiberbootEnabled",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+     "name": "HiberbootEnabled",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+    "name": "HiberbootEnabled",
+    "equals": 0
+   }
+  },
+  {
+   "id": "hags",
+   "title": "Enable Hardware GPU Scheduling",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "high",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": true,
+   "admin": true,
+   "tags": [
+    "Graphics",
+    "Performance",
+    "Latency"
+   ],
+   "plain_description": "Hands GPU command scheduling to dedicated hardware instead of the CPU driver, reducing scheduling overhead and latency.",
+   "benefit": "Better frame pacing and lower input latency on supported NVIDIA/AMD/Intel GPUs. Requires a reboot.",
+   "note": "On very old drivers HAGS can cause stutter. Revert if you notice issues.",
+   "registry_diff": [
+    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\HwSchMode = 2 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+     "name": "HwSchMode",
+     "value": 2,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+     "name": "HwSchMode",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+    "name": "HwSchMode",
+    "equals": 2
+   }
+  },
+  {
+   "id": "fso_off",
+   "title": "Disable Fullscreen Optimisations",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Graphics",
+    "Latency",
+    "Gaming"
+   ],
+   "plain_description": "Forces games into true fullscreen exclusive mode instead of the borderless 'fullscreen optimisations' wrapper.",
+   "benefit": "Lower input latency and a more direct flip path in many DX9/DX11 titles.",
+   "note": "Alt-tabbing can take slightly longer. Restart the game after applying.",
+   "registry_diff": [
+    "HKCU\\System\\GameConfigStore\\GameDVR_FSEBehaviorMode = 2 (dword)",
+    "HKCU\\System\\GameConfigStore\\GameDVR_HonorUserFSEBehaviorMode = 1 (dword)",
+    "HKCU\\System\\GameConfigStore\\GameDVR_DXGIHonorFSEWindowsCompatible = 1 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_FSEBehaviorMode",
+     "value": 2,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_HonorUserFSEBehaviorMode",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_DXGIHonorFSEWindowsCompatible",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_FSEBehaviorMode",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_HonorUserFSEBehaviorMode",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_DXGIHonorFSEWindowsCompatible",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\System\\GameConfigStore",
+    "name": "GameDVR_FSEBehaviorMode",
+    "equals": 2
+   }
+  },
+  {
+   "id": "mpo_off",
+   "title": "Disable MPO (Stutter Fix)",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Graphics",
+    "Stability"
+   ],
+   "plain_description": "Disables Multi-Plane Overlay, a compositor path that causes flickering or stutter on some GPU/driver/monitor combinations.",
+   "benefit": "Can eliminate desktop and browser flicker plus certain in-game micro-stutter.",
+   "note": "May reduce HDR behaviour on some setups. Revert if you use HDR.",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm\\OverlayTestMode = 5 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+     "name": "OverlayTestMode",
+     "value": 5,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+     "name": "OverlayTestMode"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+    "name": "OverlayTestMode",
+    "equals": 5
+   }
+  },
+  {
+   "id": "game_dvr_off",
+   "title": "Disable Game DVR Recording",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Graphics",
+    "Performance",
+    "Debloat"
+   ],
+   "plain_description": "Turns off the background gameplay recorder that constantly captures the last 30 seconds of video.",
+   "benefit": "Removes a persistent GPU/CPU/disk overhead and the 'game bar' micro-stutter some systems see.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\System\\GameConfigStore\\GameDVR_Enabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR\\AppCaptureEnabled = 0 (dword)",
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR\\AllowGameDVR = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_Enabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+     "name": "AppCaptureEnabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+     "name": "AllowGameDVR",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_Enabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+     "name": "AppCaptureEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+     "name": "AllowGameDVR"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\System\\GameConfigStore",
+    "name": "GameDVR_Enabled",
+    "equals": 0
+   }
+  },
+  {
+   "id": "visual_fx_performance",
+   "title": "Visual Effects: Best Performance",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Performance",
+    "Visuals"
+   ],
+   "plain_description": "Switches Windows visual effects to 'Adjust for best performance', disabling shadows, peek and other compositor extras.",
+   "benefit": "Frees GPU/CPU compositor time and makes the desktop feel immediate.",
+   "note": "Some Windows animations and shadows will disappear.",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects\\VisualFXSetting = 2 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+     "name": "VisualFXSetting",
+     "value": 2,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+     "name": "VisualFXSetting",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+    "name": "VisualFXSetting",
+    "equals": 2
+   }
+  },
+  {
+   "id": "transparency_off",
+   "title": "Disable Transparency Effects",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Visuals",
+    "Performance"
+   ],
+   "plain_description": "Turns off acrylic/blur transparency across Start, taskbar and app windows.",
+   "benefit": "Saves a little GPU compositing work and avoids blur-related stutter on weak iGPUs.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\\EnableTransparency = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+     "name": "EnableTransparency",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+     "name": "EnableTransparency",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+    "name": "EnableTransparency",
+    "equals": 0
+   }
+  },
+  {
+   "id": "window_animations_off",
+   "title": "Disable Window Animations",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Visuals",
+    "Responsiveness"
+   ],
+   "plain_description": "Removes minimise/maximise and taskbar animations so windows snap instantly.",
+   "benefit": "Makes the whole OS feel faster and reduces frame pacing interruptions while alt-tabbing.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Control Panel\\Desktop\\WindowMetrics\\MinAnimate = '0' (sz)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarAnimations = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+     "name": "MinAnimate",
+     "value": "0",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarAnimations",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+     "name": "MinAnimate",
+     "value": "1",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarAnimations",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+    "name": "MinAnimate",
+    "equals": "0"
+   }
+  },
+  {
+   "id": "windowed_game_opt",
+   "title": "Windowed Game Optimisations",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Graphics",
+    "Latency"
+   ],
+   "plain_description": "Enables Windows 11's optimised windowed swap-chain path (independent flip, VRR support for borderless games).",
+   "benefit": "Lower latency and smoother borderless/windowed play on Windows 11 22H2+.",
+   "note": "Only has an effect on Windows 11; ignored on Windows 10.",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\\DirectXUserGlobalSettings = 'SwapEffectUpgradeEnable=1;' (sz)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+     "name": "DirectXUserGlobalSettings",
+     "value": "SwapEffectUpgradeEnable=1;",
+     "value_type": "sz"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+     "name": "DirectXUserGlobalSettings"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+    "name": "DirectXUserGlobalSettings",
+    "equals": "SwapEffectUpgradeEnable=1;"
+   }
+  },
+  {
+   "id": "shader_cache_clean",
+   "title": "Clear GPU Shader Caches",
+   "category": "gpu",
+   "category_name": "GPU & Graphics",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": true,
+   "reboot": false,
+   "admin": false,
+   "tags": [
+    "Graphics",
+    "Storage",
+    "Maintenance"
+   ],
+   "plain_description": "Deletes stale DirectX, NVIDIA and AMD shader caches that can grow to several GB and occasionally cause hitches.",
+   "benefit": "Frees disk space and removes corrupted cache entries. The first launch of each game recompiles shaders.",
+   "note": "One-shot maintenance. Games may load slightly slower the first time.",
+   "registry_diff": [
+    "MAINTENANCE clean_shader_cache"
+   ],
+   "apply": [
+    {
+     "type": "py",
+     "op": "clean_shader_cache"
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "standby_purge",
+   "title": "Purge Standby Memory List",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": true,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Memory",
+    "Performance"
+   ],
+   "plain_description": "Asks Windows to release the standby (cached) memory list immediately instead of waiting for memory pressure.",
+   "benefit": "Can reduce stutter in memory-hungry games. One-shot \u2014 Windows refills the cache over time.",
+   "note": "One-shot. Some cached data must be re-read from disk afterwards.",
+   "registry_diff": [
+    "MAINTENANCE purge_standby"
+   ],
+   "apply": [
+    {
+     "type": "py",
+     "op": "purge_standby"
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "sysmain_off",
+   "title": "Disable SysMain / Superfetch",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "high",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Memory",
+    "Storage",
+    "Performance"
+   ],
+   "plain_description": "Stops the SysMain service, which preloads frequently used programs into RAM and can cause constant background disk activity.",
+   "benefit": "Removes background disk/CPU spikes on SSDs; helps stutter on systems with fast NVMe drives.",
+   "note": "Do NOT disable this on a mechanical hard drive \u2014 it actually helps there.",
+   "registry_diff": [
+    "SERVICE SysMain: StartType=disabled, Stop service"
+   ],
+   "apply": [
+    {
+     "type": "svc",
+     "name": "SysMain",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    }
+   ],
+   "revert": [
+    {
+     "type": "svc",
+     "name": "SysMain",
+     "start": "auto",
+     "stop": false,
+     "start_now": true
+    }
+   ],
+   "detect": {
+    "type": "service",
+    "name": "SysMain",
+    "start": "disabled"
+   }
+  },
+  {
+   "id": "last_access_off",
+   "title": "Disable NTFS Last-Access Updates",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage",
+    "Performance"
+   ],
+   "plain_description": "Stops NTFS writing a timestamp every time a file is read.",
+   "benefit": "Fewer background metadata writes and a small I/O latency reduction on busy drives.",
+   "note": "",
+   "registry_diff": [
+    "fsutil behavior set disablelastaccess 1"
+   ],
+   "apply": [
+    {
+     "type": "cmd",
+     "line": "fsutil behavior set disablelastaccess 1"
+    }
+   ],
+   "revert": [
+    {
+     "type": "cmd",
+     "line": "fsutil behavior set disablelastaccess 0"
+    }
+   ],
+   "detect": {
+    "type": "fsutil",
+    "setting": "disablelastaccess",
+    "equals": "1"
+   }
+  },
+  {
+   "id": "hibernation_off",
+   "title": "Disable Hibernation File",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage",
+    "Power"
+   ],
+   "plain_description": "Deletes hiberfil.sys and disables hibernation/fast startup.",
+   "benefit": "Frees disk space roughly equal to your RAM size and avoids stale hibernation state.",
+   "note": "You will no longer be able to hibernate the PC.",
+   "registry_diff": [
+    "powercfg /h off"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "powercfg /h off"
+    }
+   ],
+   "revert": [
+    {
+     "type": "ps",
+     "script": "powercfg /h on"
+    }
+   ],
+   "detect": {
+    "type": "file_missing",
+    "path": "C:\\hiberfil.sys"
+   }
+  },
+  {
+   "id": "prefetch_off",
+   "title": "Disable Prefetcher (SSD)",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage",
+    "Performance"
+   ],
+   "plain_description": "Disables Windows prefetching, which is largely redundant on fast SSDs and causes background reads.",
+   "benefit": "Reduces background disk activity and login I/O on NVMe systems.",
+   "note": "Recommended only on SSDs. Keep prefetch enabled on mechanical drives.",
+   "registry_diff": [
+    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\\EnablePrefetcher = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters",
+     "name": "EnablePrefetcher",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters",
+     "name": "EnablePrefetcher",
+     "value": 3,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters",
+    "name": "EnablePrefetcher",
+    "equals": 0
+   }
+  },
+  {
+   "id": "disable_8dot3",
+   "title": "Disable 8.3 Filenames",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage",
+    "Performance"
+   ],
+   "plain_description": "Stops NTFS generating legacy 8.3 short filenames for every new file.",
+   "benefit": "Slightly faster file creation and a cleaner MFT on large drives.",
+   "note": "Very old 16-bit installers may fail to find files with long names.",
+   "registry_diff": [
+    "fsutil behavior set disable8dot3 1"
+   ],
+   "apply": [
+    {
+     "type": "cmd",
+     "line": "fsutil behavior set disable8dot3 1"
+    }
+   ],
+   "revert": [
+    {
+     "type": "cmd",
+     "line": "fsutil behavior set disable8dot3 0"
+    }
+   ],
+   "detect": {
+    "type": "fsutil",
+    "setting": "disable8dot3",
+    "equals": "1"
+   }
+  },
+  {
+   "id": "ssd_trim",
+   "title": "Run SSD TRIM Pass",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": false,
+   "one_shot": true,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage",
+    "Maintenance"
+   ],
+   "plain_description": "Sends TRIM commands for all free blocks on the system SSD, helping the controller keep write performance high.",
+   "benefit": "Maintains sustained write speed and drive health. One-shot; run monthly.",
+   "note": "Requires an SSD. Harmless on other drives but there is no benefit.",
+   "registry_diff": [
+    "Optimize-Volume -DriveLetter C -ReTrim -Verbose | Out-Null; Write-Output 'TRIM pass complete'"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "Optimize-Volume -DriveLetter C -ReTrim -Verbose | Out-Null; Write-Output 'TRIM pass complete'"
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "reserved_storage_off",
+   "title": "Disable Reserved Storage",
+   "category": "memory",
+   "category_name": "Memory & Storage",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Storage"
+   ],
+   "plain_description": "Stops Windows reserving several GB of your drive for update staging and temporary files.",
+   "benefit": "Frees roughly 7 GB of disk space immediately.",
+   "note": "Windows Update may need more free space when installing feature updates.",
+   "registry_diff": [
+    "DISM /Online /Set-ReservedStorageState /State:Disabled"
+   ],
+   "apply": [
+    {
+     "type": "cmd",
+     "line": "DISM /Online /Set-ReservedStorageState /State:Disabled"
+    }
+   ],
+   "revert": [
+    {
+     "type": "cmd",
+     "line": "DISM /Online /Set-ReservedStorageState /State:Enabled"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "timer_resolution",
+   "title": "0.5 ms Timer Resolution",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": false,
+   "tags": [
+    "Latency",
+    "Input"
+   ],
+   "plain_description": "Holds a 0.5 ms Windows timer resolution while Bleed is running, so games can request finer scheduling without rounding up to 1\u201315.6 ms.",
+   "benefit": "Lower input and frame-time quantisation in competitive shooters. Must stay running to remain active.",
+   "note": "Raises power use slightly. Automatically released when Bleed closes.",
+   "registry_diff": [
+    "TIMER 0.5 ms"
+   ],
+   "apply": [
+    {
+     "type": "timer",
+     "enable": true
+    }
+   ],
+   "revert": [
+    {
+     "type": "timer",
+     "enable": false
+    }
+   ],
+   "detect": {
+    "type": "custom",
+    "key": "timer"
+   }
+  },
+  {
+   "id": "mouse_accel_off",
+   "title": "Disable Mouse Acceleration",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": false,
+   "tags": [
+    "Input",
+    "Latency"
+   ],
+   "plain_description": "Sets the classic MarkC mouse fix: zero acceleration thresholds and disables 'Enhance pointer precision'.",
+   "benefit": "Gives consistent 1:1 aim and muscle memory. A must for FPS players.",
+   "note": "Log out and back in if the setting does not apply immediately.",
+   "registry_diff": [
+    "HKCU\\Control Panel\\Mouse\\MouseSpeed = '0' (sz)",
+    "HKCU\\Control Panel\\Mouse\\MouseThreshold1 = '0' (sz)",
+    "HKCU\\Control Panel\\Mouse\\MouseThreshold2 = '0' (sz)",
+    "Add-Type -Namespace Bleed -Name Native -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SystemParametersInfo(int a,int b,System.IntPtr c,int d);'; [Bleed.Native]::SystemParametersInfo(0x0004,0,[IntPtr]::Zero,0) | Out-Null"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseSpeed",
+     "value": "0",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold1",
+     "value": "0",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold2",
+     "value": "0",
+     "value_type": "sz"
+    },
+    {
+     "type": "ps",
+     "script": "Add-Type -Namespace Bleed -Name Native -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SystemParametersInfo(int a,int b,System.IntPtr c,int d);'; [Bleed.Native]::SystemParametersInfo(0x0004,0,[IntPtr]::Zero,0) | Out-Null"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseSpeed",
+     "value": "1",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold1",
+     "value": "6",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold2",
+     "value": "10",
+     "value_type": "sz"
+    },
+    {
+     "type": "ps",
+     "script": "Add-Type -Namespace Bleed -Name Native -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SystemParametersInfo(int a,int b,System.IntPtr c,int d);'; [Bleed.Native]::SystemParametersInfo(0x0004,0,[IntPtr]::Zero,0) | Out-Null"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Control Panel\\Mouse",
+    "name": "MouseSpeed",
+    "equals": "0"
+   }
+  },
+  {
+   "id": "usb_suspend_off",
+   "title": "Disable USB Selective Suspend",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Input",
+    "Power",
+    "Latency"
+   ],
+   "plain_description": "Prevents Windows from powering down USB ports that idle for a moment.",
+   "benefit": "Stops rare mouse/keyboard wake-up lag and controller disconnects.",
+   "note": "",
+   "registry_diff": [
+    "POWER 2a737441-1930-4402-8d77-b2bebba308a3 / 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 = 0"
+   ],
+   "apply": [
+    {
+     "type": "power",
+     "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3",
+     "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
+     "value": 0
+    }
+   ],
+   "revert": [
+    {
+     "type": "power",
+     "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3",
+     "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
+     "value": 1
+    }
+   ],
+   "detect": {
+    "type": "power_setting",
+    "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3",
+    "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
+    "equals": "0"
+   }
+  },
+  {
+   "id": "mmcss_games",
+   "title": "Raise Game Thread Priority",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Latency",
+    "Performance"
+   ],
+   "plain_description": "Tunes the MMCSS 'Games' task profile: high scheduling category, high SFIO priority and game priority 6.",
+   "benefit": "Better frame-time consistency and lower latency when CPU threads compete.",
+   "note": "",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games\\GPU Priority = 8 (dword)",
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games\\Priority = 6 (dword)",
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games\\Scheduling Category = 'High' (sz)",
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games\\SFIO Priority = 'High' (sz)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "GPU Priority",
+     "value": 8,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "Priority",
+     "value": 6,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "Scheduling Category",
+     "value": "High",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "SFIO Priority",
+     "value": "High",
+     "value_type": "sz"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "GPU Priority",
+     "value": 8,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "Priority",
+     "value": 2,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "Scheduling Category",
+     "value": "Medium",
+     "value_type": "sz"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+     "name": "SFIO Priority",
+     "value": "Normal",
+     "value_type": "sz"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\Tasks\\Games",
+    "name": "Priority",
+    "equals": 6
+   }
+  },
+  {
+   "id": "scroll_inactive_off",
+   "title": "Don't Route Scroll to Hovered Apps",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Input",
+    "Responsiveness"
+   ],
+   "plain_description": "Stops Windows sending scroll-wheel input to inactive windows under the cursor.",
+   "benefit": "Removes a tiny input-routing overhead and accidental background scrolling.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Control Panel\\Desktop\\MouseWheelRouting = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Desktop",
+     "name": "MouseWheelRouting",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Desktop",
+     "name": "MouseWheelRouting",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "MouseWheelRouting",
+    "equals": 0
+   }
+  },
+  {
+   "id": "gpu_msi_mode",
+   "title": "Enable GPU MSI Interrupts",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": true,
+   "admin": true,
+   "tags": [
+    "Latency",
+    "Graphics",
+    "Advanced"
+   ],
+   "plain_description": "Switches the GPU from legacy line-based interrupts to Message Signaled Interrupts, lowering CPU interrupt overhead.",
+   "benefit": "Can reduce DPC latency and micro-stutter on some motherboards. Requires a reboot.",
+   "note": "Advanced: some older GPUs dislike MSI mode. Revert and reboot if boot is unstable.",
+   "registry_diff": [
+    "$gpus = Get-PnpDevice -Class Display -Status OK -ErrorAction SilentlyContinue;foreach ($g in $gpus) {  $p = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($g.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\";  if (Test-Path $p) { Set-ItemProperty -Path $p -Name MSISupported -Type DWord -Value 1 -Force }}"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "$gpus = Get-PnpDevice -Class Display -Status OK -ErrorAction SilentlyContinue;foreach ($g in $gpus) {  $p = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($g.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\";  if (Test-Path $p) { Set-ItemProperty -Path $p -Name MSISupported -Type DWord -Value 1 -Force }}"
+    }
+   ],
+   "revert": [
+    {
+     "type": "ps",
+     "script": "$gpus = Get-PnpDevice -Class Display -Status OK -ErrorAction SilentlyContinue;foreach ($g in $gpus) {  $p = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($g.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\";  if (Test-Path $p) { Set-ItemProperty -Path $p -Name MSISupported -Type DWord -Value 0 -Force }}"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "cursor_shadow_off",
+   "title": "Remove Cursor Shadow",
+   "category": "input",
+   "category_name": "Input Latency",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Visuals",
+    "Input"
+   ],
+   "plain_description": "Turns off the drop shadow Windows draws under the mouse cursor.",
+   "benefit": "A tiny reduction in cursor compositing overhead.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Control Panel\\Cursors\\CursorShadow = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Cursors",
+     "name": "CursorShadow",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Control Panel\\Cursors",
+     "name": "CursorShadow",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Control Panel\\Cursors",
+    "name": "CursorShadow",
+    "equals": 0
+   }
+  },
+  {
+   "id": "nagle_off",
+   "title": "Disable Nagle's Algorithm",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Ping",
+    "Latency"
+   ],
+   "plain_description": "Sets TcpAckFrequency=1 and TCPNoDelay=1 on every network interface so small game packets are sent immediately.",
+   "benefit": "Lowers and stabilises ping in online shooters. Restart the adapter or reboot to apply.",
+   "note": "Reboot or disable/enable your network adapter for the change to take effect.",
+   "registry_diff": [
+    "$base='HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces';Get-ChildItem $base -ErrorAction SilentlyContinue | ForEach-Object {  New-ItemProperty -Path $_.PSPath -Name TcpAckFrequency -Value 1 -PropertyType DWord -Force | Out-Null;  New-ItemProperty -Path $_.PSPath -Name TCPNoDelay -Value 1 -PropertyType DWord -Force | Out-Null;  New-ItemProperty -Path $_.PSPath -Name TcpDelAckTicks -Value 0 -PropertyType DWord -Force | Out-Null}"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "$base='HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces';Get-ChildItem $base -ErrorAction SilentlyContinue | ForEach-Object {  New-ItemProperty -Path $_.PSPath -Name TcpAckFrequency -Value 1 -PropertyType DWord -Force | Out-Null;  New-ItemProperty -Path $_.PSPath -Name TCPNoDelay -Value 1 -PropertyType DWord -Force | Out-Null;  New-ItemProperty -Path $_.PSPath -Name TcpDelAckTicks -Value 0 -PropertyType DWord -Force | Out-Null}"
+    }
+   ],
+   "revert": [
+    {
+     "type": "ps",
+     "script": "$base='HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces';Get-ChildItem $base -ErrorAction SilentlyContinue | ForEach-Object {  foreach ($n in 'TcpAckFrequency','TCPNoDelay','TcpDelAckTicks') {    Remove-ItemProperty -Path $_.PSPath -Name $n -ErrorAction SilentlyContinue  }}"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "dns_cloudflare",
+   "title": "Use Cloudflare 1.1.1.1 DNS",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Ping",
+    "Privacy"
+   ],
+   "plain_description": "Points active network adapters at Cloudflare's 1.1.1.1 / 1.0.0.1 resolvers.",
+   "benefit": "Faster DNS lookups mean quicker server lists, matchmaking and web loads. Revert restores your old DNS.",
+   "note": "Your previous DNS configuration is snapshotted and restored on revert.",
+   "registry_diff": [
+    "DNS -> 1.1.1.1, 1.0.0.1"
+   ],
+   "apply": [
+    {
+     "type": "dns",
+     "servers": [
+      "1.1.1.1",
+      "1.0.0.1"
+     ]
+    }
+   ],
+   "revert": [
+    {
+     "type": "dns_restore"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "network_reset",
+   "title": "Flush DNS & Reset Network Stack",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": false,
+   "one_shot": true,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Maintenance",
+    "Stability"
+   ],
+   "plain_description": "Flushes the DNS cache and resets Winsock plus the TCP/IP stack to clear corrupted network state.",
+   "benefit": "Fixes weird ping spikes, failed connections and broken adapters. Reboot afterwards.",
+   "note": "Requires a reboot. VPN or custom firewall rules may need reinstalling.",
+   "registry_diff": [
+    "ipconfig /flushdns | Out-Null;netsh winsock reset | Out-Null;netsh int ip reset | Out-Null;Write-Output 'Network stack reset. Reboot to finish.'"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "ipconfig /flushdns | Out-Null;netsh winsock reset | Out-Null;netsh int ip reset | Out-Null;Write-Output 'Network stack reset. Reboot to finish.'"
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "delivery_optimization",
+   "title": "Disable Delivery Optimization P2P",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Debloat",
+    "Responsiveness"
+   ],
+   "plain_description": "Stops Windows Update from downloading pieces from other PCs and uploading your bandwidth to them.",
+   "benefit": "Prevents background upload/download spikes that cause ping jitter while gaming.",
+   "note": "Windows Update falls back to direct Microsoft downloads.",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DODownloadMode = 0 (dword)",
+    "SERVICE DoSvc: StartType=manual, Stop service"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+     "name": "DODownloadMode",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "svc",
+     "name": "DoSvc",
+     "start": "manual",
+     "stop": true,
+     "start_now": false
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+     "name": "DODownloadMode"
+    },
+    {
+     "type": "svc",
+     "name": "DoSvc",
+     "start": "auto",
+     "stop": false,
+     "start_now": false
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+    "name": "DODownloadMode",
+    "equals": 0
+   }
+  },
+  {
+   "id": "network_throttling",
+   "title": "Remove Multimedia Network Throttle",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "high",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Ping",
+    "Performance"
+   ],
+   "plain_description": "Disables Windows' 10 ms multimedia network throttle and removes the CPU percentage reserved for background tasks.",
+   "benefit": "Reduces latency spikes and gives games the full CPU while streaming or on voice chat.",
+   "note": "Background apps may compete slightly more for CPU.",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\NetworkThrottlingIndex = 4294967295 (dword)",
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig\\SystemResponsiveness = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig",
+     "name": "NetworkThrottlingIndex",
+     "value": 4294967295,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig",
+     "name": "SystemResponsiveness",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig",
+     "name": "NetworkThrottlingIndex",
+     "value": 10,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig",
+     "name": "SystemResponsiveness",
+     "value": 20,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemConfig",
+    "name": "NetworkThrottlingIndex",
+    "equals": 4294967295
+   }
+  },
+  {
+   "id": "netbios_off",
+   "title": "Disable NetBIOS over TCP/IP",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Privacy",
+    "Ping"
+   ],
+   "plain_description": "Disables legacy NetBIOS name broadcasts on network adapters.",
+   "benefit": "Less broadcast chatter and a smaller attack surface; can shave a little LAN latency.",
+   "note": "Very old LAN file-sharing or legacy apps that rely on NetBIOS may stop working.",
+   "registry_diff": [
+    "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' -ErrorAction SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name NetbiosOptions -Type DWord -Value 2 -Force }"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' -ErrorAction SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name NetbiosOptions -Type DWord -Value 2 -Force }"
+    }
+   ],
+   "revert": [
+    {
+     "type": "ps",
+     "script": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' -ErrorAction SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name NetbiosOptions -Type DWord -Value 0 -Force }"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "qos_reserve_off",
+   "title": "Release QoS Reserved Bandwidth",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Ping"
+   ],
+   "plain_description": "Sets the QoS 'reserved bandwidth' policy to 0% instead of the default 20%.",
+   "benefit": "Removes an artificial bandwidth reservation. Gains are small on modern networks but real.",
+   "note": "",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched\\NonBestEffortLimit = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched",
+     "name": "NonBestEffortLimit",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched",
+     "name": "NonBestEffortLimit"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched",
+    "name": "NonBestEffortLimit",
+    "equals": 0
+   }
+  },
+  {
+   "id": "adapter_power_off",
+   "title": "Disable Network Adapter Sleep",
+   "category": "network",
+   "category_name": "Network & Ping",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Network",
+    "Ping",
+    "Power"
+   ],
+   "plain_description": "Prevents Windows from turning off the network adapter to save power.",
+   "benefit": "Avoids connection hiccups and latency spikes after idle periods.",
+   "note": "Slightly higher idle power, especially on laptops.",
+   "registry_diff": [
+    "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Set-NetAdapterPowerManagement -AllowComputerToTurnOffDevice Disabled -ErrorAction SilentlyContinue"
+   ],
+   "apply": [
+    {
+     "type": "ps",
+     "script": "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Set-NetAdapterPowerManagement -AllowComputerToTurnOffDevice Disabled -ErrorAction SilentlyContinue"
+    }
+   ],
+   "revert": [
+    {
+     "type": "ps",
+     "script": "Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Set-NetAdapterPowerManagement -AllowComputerToTurnOffDevice Enabled -ErrorAction SilentlyContinue"
+    }
+   ],
+   "detect": null
+  },
+  {
+   "id": "telemetry_off",
+   "title": "Disable Telemetry Services",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Privacy",
+    "Debloat",
+    "Performance"
+   ],
+   "plain_description": "Stops DiagTrack and the WAP push service, and sets the diagnostic data policy to the lowest level.",
+   "benefit": "Cuts background telemetry uploads, disk writes and a surprising amount of idle CPU.",
+   "note": "May affect Windows Insider feedback and some enterprise diagnostics.",
+   "registry_diff": [
+    "SERVICE DiagTrack: StartType=disabled, Stop service",
+    "SERVICE dmwappushservice: StartType=disabled, Stop service",
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "svc",
+     "name": "DiagTrack",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    },
+    {
+     "type": "svc",
+     "name": "dmwappushservice",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+     "name": "AllowTelemetry",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "svc",
+     "name": "DiagTrack",
+     "start": "auto",
+     "stop": false,
+     "start_now": true
+    },
+    {
+     "type": "svc",
+     "name": "dmwappushservice",
+     "start": "manual",
+     "stop": false,
+     "start_now": true
+    },
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+     "name": "AllowTelemetry"
+    }
+   ],
+   "detect": {
+    "type": "service",
+    "name": "DiagTrack",
+    "start": "disabled"
+   }
+  },
+  {
+   "id": "search_index_off",
+   "title": "Disable Windows Search Indexing",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "medium",
+   "risk": "medium",
+   "risk_tier": "medium",
+   "is_pro": true,
+   "is_safe": false,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Performance",
+    "Storage"
+   ],
+   "plain_description": "Stops the WSearch service that constantly crawls your drives to build the Start-menu index.",
+   "benefit": "Removes persistent background disk and CPU activity. Start-menu file search becomes much slower.",
+   "note": "Outlook search and Start-menu file search may stop working. Not recommended for work PCs.",
+   "registry_diff": [
+    "SERVICE WSearch: StartType=disabled, Stop service"
+   ],
+   "apply": [
+    {
+     "type": "svc",
+     "name": "WSearch",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    }
+   ],
+   "revert": [
+    {
+     "type": "svc",
+     "name": "WSearch",
+     "start": "auto",
+     "stop": false,
+     "start_now": true
+    }
+   ],
+   "detect": {
+    "type": "service",
+    "name": "WSearch",
+    "start": "disabled"
+   }
+  },
+  {
+   "id": "background_uwp_off",
+   "title": "Stop Background UWP Apps",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "medium",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Privacy",
+    "Performance"
+   ],
+   "plain_description": "Prevents Store apps from running in the background and using CPU, RAM and network.",
+   "benefit": "Frees memory and stops surprise background work while gaming.",
+   "note": "Store app notifications and background sync stop until you open the app.",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\GlobalUserDisabled = 1 (dword)",
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy\\LetAppsRunInBackground = 2 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+     "name": "GlobalUserDisabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+     "name": "LetAppsRunInBackground",
+     "value": 2,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+     "name": "GlobalUserDisabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+     "name": "LetAppsRunInBackground"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+    "name": "GlobalUserDisabled",
+    "equals": 1
+   }
+  },
+  {
+   "id": "suggestions_off",
+   "title": "Disable Tips & Suggested Content",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Privacy"
+   ],
+   "plain_description": "Turns off Windows tips, 'suggested' apps and promotional content in the Start menu and Settings.",
+   "benefit": "Removes ad-like background content and its network/CPU cost.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\\SoftLandingEnabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\\SubscribedContent-338388Enabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\\SubscribedContent-338389Enabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\\SystemPaneSuggestionsEnabled = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SoftLandingEnabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338388Enabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338389Enabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SystemPaneSuggestionsEnabled",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SoftLandingEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338388Enabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338389Enabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SystemPaneSuggestionsEnabled",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SoftLandingEnabled",
+    "equals": 0
+   }
+  },
+  {
+   "id": "temp_clean",
+   "title": "Clean Temp & Cache Files",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": true,
+   "reboot": false,
+   "admin": false,
+   "tags": [
+    "Storage",
+    "Debloat",
+    "Maintenance"
+   ],
+   "plain_description": "Safely deletes contents of user temp, Windows temp, thumbnail and shader cache folders, skipping files in use.",
+   "benefit": "Frees disk space and removes junk left by installers and crashed apps.",
+   "note": "Files currently locked by running programs are skipped automatically.",
+   "registry_diff": [
+    "MAINTENANCE clean_temp"
+   ],
+   "apply": [
+    {
+     "type": "py",
+     "op": "clean_temp"
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "cortana_off",
+   "title": "Disable Cortana",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Privacy"
+   ],
+   "plain_description": "Disables the Cortana assistant policy.",
+   "benefit": "Stops Cortana background processes and its data collection.",
+   "note": "",
+   "registry_diff": [
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search\\AllowCortana = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "AllowCortana",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "AllowCortana"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "AllowCortana",
+    "equals": 0
+   }
+  },
+  {
+   "id": "legacy_services_off",
+   "title": "Disable Legacy Background Services",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Performance"
+   ],
+   "plain_description": "Disables rarely used services: Fax, Remote Registry, Maps Broker and Retail Demo.",
+   "benefit": "Less memory use and fewer network listeners running for no reason.",
+   "note": "Remote Registry and Fax are legacy features; almost nobody needs them.",
+   "registry_diff": [
+    "SERVICE Fax: StartType=disabled, Stop service",
+    "SERVICE RemoteRegistry: StartType=disabled, Stop service",
+    "SERVICE MapsBroker: StartType=disabled, Stop service",
+    "SERVICE RetailDemo: StartType=disabled, Stop service"
+   ],
+   "apply": [
+    {
+     "type": "svc",
+     "name": "Fax",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    },
+    {
+     "type": "svc",
+     "name": "RemoteRegistry",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    },
+    {
+     "type": "svc",
+     "name": "MapsBroker",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    },
+    {
+     "type": "svc",
+     "name": "RetailDemo",
+     "start": "disabled",
+     "stop": true,
+     "start_now": false
+    }
+   ],
+   "revert": [],
+   "detect": null
+  },
+  {
+   "id": "widgets_off",
+   "title": "Remove Widgets / News Feed",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Performance",
+    "Privacy"
+   ],
+   "plain_description": "Hides the taskbar Widgets button and disables the news/interests feed.",
+   "benefit": "Saves a little RAM, network chatter and CPU used by the feed.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDa = 0 (dword)",
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh\\AllowNewsAndInterests = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarDa",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+     "name": "AllowNewsAndInterests",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarDa",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "del",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+     "name": "AllowNewsAndInterests"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarDa",
+    "equals": 0
+   }
+  },
+  {
+   "id": "bing_search_off",
+   "title": "Local-Only Start Search",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Privacy",
+    "Latency"
+   ],
+   "plain_description": "Stops Start-menu searches from hitting Bing and disables Cortana web suggestions.",
+   "benefit": "Faster local results with no network round-trip and better privacy.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\BingSearchEnabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\CortanaConsent = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "BingSearchEnabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "CortanaConsent",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "BingSearchEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "CortanaConsent",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "name": "BingSearchEnabled",
+    "equals": 0
+   }
+  },
+  {
+   "id": "gamebar_overlay_off",
+   "title": "Disable Xbox Game Bar Overlay",
+   "category": "debloat",
+   "category_name": "Debloat & Privacy",
+   "impact": "low",
+   "risk": "low",
+   "risk_tier": "low",
+   "is_pro": false,
+   "is_safe": true,
+   "one_shot": false,
+   "reboot": false,
+   "admin": true,
+   "tags": [
+    "Debloat",
+    "Gaming",
+    "Performance"
+   ],
+   "plain_description": "Disables the Game Bar overlay button, startup panel and Nexus integration.",
+   "benefit": "One less overlay hooking your game's render path and no accidental pop-ups.",
+   "note": "",
+   "registry_diff": [
+    "HKCU\\Software\\Microsoft\\GameBar\\UseNexusForGameBarEnabled = 0 (dword)",
+    "HKCU\\Software\\Microsoft\\GameBar\\ShowStartupPanel = 0 (dword)"
+   ],
+   "apply": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "UseNexusForGameBarEnabled",
+     "value": 0,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "ShowStartupPanel",
+     "value": 0,
+     "value_type": "dword"
+    }
+   ],
+   "revert": [
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "UseNexusForGameBarEnabled",
+     "value": 1,
+     "value_type": "dword"
+    },
+    {
+     "type": "reg",
+     "op": "set",
+     "path": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "ShowStartupPanel",
+     "value": 1,
+     "value_type": "dword"
+    }
+   ],
+   "detect": {
+    "type": "registry",
+    "path": "HKCU\\Software\\Microsoft\\GameBar",
+    "name": "UseNexusForGameBarEnabled",
+    "equals": 0
+   }
+  }
+ ]
+}

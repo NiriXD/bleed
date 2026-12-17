@@ -28,6 +28,12 @@ state.json
 key.dat
 hwid.cache
 
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+npm-debug.log*
+
 # Editors / OS
 .vscode/
 .idea/

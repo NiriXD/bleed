@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bleed v2.0</title>
+  <link rel="icon" href="assets/bleed.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="titlebar">
+    <div class="tb-left" data-tauri-drag-region>
+      <img src="assets/bleed.png" alt="bleed" class="tb-logo" draggable="false" />
+      <span class="tb-name" data-tauri-drag-region>bleed</span>
+      <span class="tb-badge" data-tauri-drag-region>v2.0</span>
+    </div>
+    <div class="tb-drag" data-tauri-drag-region></div>
+    <div class="tb-right">
+      <span id="tier-pill" class="tier-pill free" data-tauri-drag-region>Free Tier</span>
+      <button class="tb-btn" id="tb-min" title="Minimize to tray" aria-label="Minimize to tray" data-tauri-drag-region="false">
+        <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <button class="tb-btn" id="tb-max" title="Maximize or restore" aria-label="Maximize or restore" data-tauri-drag-region="false">
+        <svg viewBox="0 0 12 12" width="12" height="12"><rect x="2" y="2" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+      </button>
+      <button class="tb-btn close" id="tb-close" title="Close to tray" aria-label="Close to tray" data-tauri-drag-region="false">
+        <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="shell">
+    <aside id="sidebar">
+      <div class="side-top">
+        <button id="collapse-btn" class="collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg viewBox="0 0 16 16" width="15" height="15"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </button>
+        <span class="side-caption">Workspace</span>
+      </div>
+      <nav id="nav">
+        <button class="nav-item active" data-view="dashboard" title="Dashboard (Ctrl+1)">
+          <span class="nav-ico">D</span><span class="nav-label">Dashboard</span><span class="nav-key">Ctrl+1</span>
+        </button>
+        <button class="nav-item" data-view="tweaks" title="All Tweaks (Ctrl+2)">
+          <span class="nav-ico">T</span><span class="nav-label">All Tweaks</span><span class="nav-key">Ctrl+2</span>
+        </button>
+        <button class="nav-item" data-view="network" title="Network Lab (Ctrl+3)">
+          <span class="nav-ico">N</span><span class="nav-label">Network Lab</span><span class="nav-key">Ctrl+3</span>
+        </button>
+        <button class="nav-item" data-view="games" title="Game Tools (Ctrl+4)">
+          <span class="nav-ico">G</span><span class="nav-label">Game Tools</span><span class="nav-key">Ctrl+4</span>
+        </button>
+        <button class="nav-item" data-view="maintenance" title="Startup &amp; Shader Cleaner (Ctrl+5)">
+          <span class="nav-ico">S</span><span class="nav-label">Startup &amp; Shader Cleaner</span><span class="nav-key">Ctrl+5</span>
+        </button>
+        <button class="nav-item" data-view="activity" title="Activity Log &amp; Settings (Ctrl+6)">
+          <span class="nav-ico">A</span><span class="nav-label">Activity Log &amp; Settings</span><span class="nav-key">Ctrl+6</span>
+        </button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="side-summary">
+        <div class="ss-row"><span class="ss-num" id="ss-active">0</span><span class="ss-label">active tweaks</span></div>
+        <div class="ss-bar"><div class="ss-fill" id="ss-fill"></div></div>
+        <p class="ss-note" id="ss-note">50 reversible tweaks. 38 safe.</p>
+      </div>
+    </aside>
+
+    <main id="main">
+      <div id="update-banner" class="update-banner hidden"></div>
+      <div id="view-root"></div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <div id="busy-overlay" class="busy-overlay hidden">
+    <div class="busy-card">
+      <div class="spinner"></div>
+      <div id="busy-title" class="busy-title">Working...</div>
+      <div id="busy-detail" class="busy-detail">Applying changes safely. This can take a moment.</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
