@@ -19,8 +19,8 @@ tailwind.config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'Geist', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Cascadia Code', 'Consolas', 'monospace'],
+        sans: ['Pixelify Sans', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['VT323', 'Courier New', 'monospace'],
       },
       colors: {
         obsidian: {
@@ -43,7 +43,7 @@ tailwind.config = {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #07070A;
@@ -281,6 +281,106 @@ tailwind.config = {
   @media (prefers-reduced-motion: reduce) {
     #vr-world, .floaty, .float-idle, .float-idle-alt, .hero-float { animation: none !important; transition: none !important; transform: none !important; }
   }
+
+  /* ---------------- pixel theme overrides ---------------- */
+  :root {
+    --pixel-bg: #07070A;
+    --pixel-panel: #111117;
+    --pixel-border: #22222E;
+    --pixel-accent: #E11D48;
+    --pixel-accent-soft: #FB7185;
+    --pixel-green: #10B981;
+  }
+
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body {
+    background-color: var(--pixel-bg);
+    background-image:
+      linear-gradient(rgba(34,34,46,0.55) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(34,34,46,0.55) 2px, transparent 2px),
+      repeating-linear-gradient(0deg, rgba(7,7,10,0.18) 0 2px, transparent 2px 4px);
+    background-size: 32px 32px, 32px 32px, 100% 4px;
+    font-family: 'Pixelify Sans', 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    image-rendering: pixelated;
+  }
+  svg { shape-rendering: crispEdges; max-width: 100%; }
+  svg rect { rx: 0 !important; ry: 0 !important; }
+  * { border-radius: 0 !important; }
+  img, pre { max-width: 100%; }
+
+  .lg-pill, .tweak-pill {
+    border-radius: 0 !important;
+    padding: 6px 12px !important;
+    font-weight: 600;
+  }
+
+  .glass, .glass-sm, .preview-window, .preview-tweak, .floaty {
+    background: rgba(17,17,23,0.94) !important;
+    border: 2px solid var(--pixel-border) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 5px 5px 0 rgba(225,29,72,0.16) !important;
+  }
+
+  .floaty, .float-idle, .float-idle-alt, .hero-float {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .glow-card:hover, .floaty:hover {
+    transform: translate(-2px,-2px) !important;
+    box-shadow: 7px 7px 0 rgba(225,29,72,0.28) !important;
+  }
+
+  .orb, .vr-ring, .vr-star, .vr-orb, #vr-world, .vr-grid { display: none !important; }
+  #vr-space { background: transparent !important; perspective: none !important; }
+  .vr-vignette {
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.20) 0 2px, transparent 2px 4px) !important;
+    opacity: 0.35;
+  }
+
+  h1, h2, h3, button, a { font-family: 'Pixelify Sans', 'Inter', system-ui, sans-serif; }
+  h1 {
+    font-size: clamp(2.25rem, 5.2vw, 4rem) !important;
+    line-height: 1.08 !important;
+    letter-spacing: 0.02em !important;
+  }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 2.75rem) !important; }
+  .bg-gradient-to-r {
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: var(--pixel-accent-soft) !important;
+    color: var(--pixel-accent-soft) !important;
+    text-shadow: 3px 3px 0 #07070A, 0 0 18px rgba(225,29,72,0.35);
+  }
+  .depth-text { text-shadow: 3px 3px 0 #07070A, 0 0 22px rgba(225,29,72,0.25) !important; }
+
+  code, pre, .font-mono, #quick-launch-code, #lg-output {
+    font-family: 'VT323', 'Courier New', monospace !important;
+    font-size: 1.15em !important;
+    letter-spacing: 0.02em;
+  }
+  .bar-fill {
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0 2px, transparent 2px 8px) !important;
+    animation-timing-function: steps(12,end) !important;
+  }
+  .reveal {
+    transform: none !important;
+    transition: opacity 0.35s steps(4,end) !important;
+  }
+  .step-line { height: 2px; background: var(--pixel-accent) !important; opacity: 0.35; }
+  .badge-impact { font-family: 'VT323', 'Courier New', monospace; font-size: 12px !important; }
+  .preview-window { box-shadow: 8px 8px 0 rgba(225,29,72,0.18) !important; }
+  .preview-tweak { border-width: 2px !important; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--pixel-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--pixel-border); border: 2px solid var(--pixel-bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--pixel-accent); }
 </style>
 </head>
 <body class="min-h-screen">
@@ -382,7 +482,7 @@ tailwind.config = {
         <details class="mt-2 w-full max-w-[420px] text-left glass-sm px-4 py-2.5 cursor-pointer">
           <summary class="text-[11px] font-medium text-[#B8B8C8] select-none">First-Time Launch Guide (Windows SmartScreen)</summary>
           <div class="mt-2 text-[11px] leading-relaxed text-[#8888A0]">
-            bleed is an open-source Python build, so Windows may show a SmartScreen prompt. Click <span class="text-white font-medium">More info</span>, then <span class="text-white font-medium">Run anyway</span> to launch bleed.exe.
+            bleed is an open-source native Rust and Tauri build, so Windows may show a SmartScreen prompt. Click <span class="text-white font-medium">More info</span>, then <span class="text-white font-medium">Run anyway</span> to launch bleed.exe.
           </div>
         </details>
       </div>
